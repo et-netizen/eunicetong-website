@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Why and how I built the card plan · Eunice Tong</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#eef5ef;--fg:#243a33;--accent:#2f9c86;--card:#fbfdfb;--muted:#6f8a80;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d2b27;--fg:#e4f2ec;--accent:#5cc9ae;--card:#2a3b36;--muted:#9fb8ae;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d2b27;--fg:#e4f2ec;--accent:#5cc9ae;--card:#2a3b36;--muted:#9fb8ae;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.65}
+main{max-width:680px;margin:0 auto;padding:max(40px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 64px max(20px,env(safe-area-inset-left,0px))}
+a{color:var(--accent)}
+h1{font-family:"Space Grotesk",system-ui,sans-serif;font-size:clamp(28px,4vw,40px);margin:12px 0 8px;line-height:1.1}
+p{margin:0 0 10px}
+ul{margin:0;padding-left:18px}
+li{margin:0 0 5px}
+.back{font-size:14px;text-decoration:none}
+.lede{color:var(--muted);margin:0 0 28px}
+.timeline{position:relative;margin:0;padding:0 0 0 26px;list-style:none;border-left:2px solid var(--accent)}
+.stage{position:relative;margin:0 0 30px}
+.stage::before{content:"";position:absolute;left:-33px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
+.when{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:500;margin:0 0 2px}
+.stage h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:21px;margin:0 0 8px;line-height:1.2}
+.card{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 8px 28px rgba(20,50,40,.12)}
+.card img{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 12px}
+.caption{font-size:13px;color:var(--muted);margin:0 0 10px}
+.changes-label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+
+h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:21px;margin:0 0 8px;line-height:1.2}
+.card{margin:0 0 22px}
+.open{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:500;border-radius:999px;padding:12px 22px;margin:6px 0 0}
+.open:hover{filter:brightness(1.05)}
+b{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Savings and card optimisation plan</h1>
+  <p class="lede">Why I built a calculator for choosing a savings account and credit cards in Singapore, how I built it, and what I had to think about along the way.</p>
+
+  <div class="card">
+    <h2>Why</h2>
+    <p>I was moving my savings and trying to decide which bank account and which credit cards to use. Every comparison site answered a slightly different question: best miles card, best cashback card, best savings account. None of them answered mine: <i>with how I actually spend, which combination puts the most back in my pocket each year?</i></p>
+    <p>The trade-offs are linked. OCBC 360 pays more interest if you spend S$500 on an OCBC card, but moving that spending off a 4 mpd card costs you miles. A card that looks great on paper can lose money on overseas spending once the FCY fee is counted. I wanted to see all of it as one number per plan.</p>
+  </div>
+
+  <div class="card">
+    <h2>How</h2>
+    <p>I built it with Claude, starting from my own bank statements. We sorted a few months of transactions into categories, then looked up each card's current rates, caps and exclusions. It began as an Excel model and became a web page once I wanted to change things and see the result straight away.</p>
+    <p>It's a single HTML page with plain JavaScript, hosted on Vercel from GitHub. Nothing you type leaves your browser. You can also copy a prompt into your own Claude, attach your statements, and paste the result back in.</p>
+  </div>
+
+  <div class="card">
+    <h2>What I considered</h2>
+    <ul>
+      <li><b>Miles vs cashback.</b> Miles are converted to S$ at a value you choose: about 1.5¢ if you use them for flights, 0.5¢ if you cash them out.</li>
+      <li><b>Savings interest.</b> Account bonuses (salary, save, spend) are included, because they can be worth more than card rewards.</li>
+      <li><b>Caps and minimum spends.</b> Monthly bonus caps and the S$500 account conditions are counted.</li>
+      <li><b>MCC codes and exclusions.</b> Each type of spending is tied to merchant codes, because that's what decides whether a card pays out. Hospitals, insurance and government payments are excluded on many cards.</li>
+      <li><b>FCY fees.</b> Overseas and foreign-currency spending shows rewards minus the fee, so a card can come out negative.</li>
+      <li><b>Starting numbers.</b> The default salary sits a little below MOM's median income, and spending comes from SingStat's Household Expenditure Survey scaled to one person, so the page is useful before you type anything.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>What it doesn't do</h2>
+    <ul>
+      <li>Overseas spending is entered per year and spread evenly, so a big one-off trip can go over a monthly cap.</li>
+      <li>Sign-up bonuses, annual fee waivers and UOB's S$5 rounding aren't counted.</li>
+      <li>Bank terms change often. Rates are as of December 2026; check each card's T&amp;Cs before you apply. This isn't financial advice.</li>
+    </ul>
+  </div>
+
+  <a class="open" href="card-plan.html" target="_top">Open the plan →</a>
+</main>
+</body>
+</html>

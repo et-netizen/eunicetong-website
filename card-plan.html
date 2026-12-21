@@ -71,7 +71,7 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 .bar .v{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <header class="band">
-<div class="topbar"><a class="back" href="https://eunicetong.vercel.app/">← Back to my page</a><div class="topr"><details class="exp" id="expMenu"><summary>Export</summary><div class="expmenu"><button id="expImg" type="button">Image (PNG)</button><button id="expXls" type="button">Excel (.xlsx)</button></div></details><button id="resetTop" type="button">Reset everything</button><button id="themeBtn" type="button" aria-label="Switch light or dark mode">Light mode</button></div></div>
+<div class="topbar"><span class="toplinks"><a class="back" href="https://eunicetong.vercel.app/">← Back to my page</a><a class="back" href="https://eunicetong.vercel.app/card-plan-story.html">Why and how I built this</a></span><div class="topr"><details class="exp" id="expMenu"><summary>Export</summary><div class="expmenu"><button id="expImg" type="button">Image (PNG)</button><button id="expXls" type="button">Excel (.xlsx)</button><button id="expAI" type="button">Use with Claude (copy prompt)</button><button id="impAI" type="button">Import from Claude</button></div></details><button id="resetTop" type="button">Reset everything</button><button id="themeBtn" type="button" aria-label="Switch light or dark mode">Light mode</button></div></div>
 <div class="wrap">
 <h1>Singapore card plan calculator</h1>
 <div class="plans" id="plans"></div>
@@ -182,6 +182,16 @@ li{margin-bottom:6px}
 </div>
 </section>
 
+
+<div class="modal" id="aiModal" hidden>
+<div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+<h2 id="aiTitle"></h2>
+<p class="mute small" id="aiHelp"></p>
+<textarea id="aiText" rows="14" spellcheck="false"></textarea>
+<div class="tools" style="margin:12px 0 0"><button id="aiGo" type="button"></button><button id="aiClose" type="button">Close</button><span class="mute small" id="aiMsg" role="status"></span></div>
+</div>
+</div>
+
 <style>
 #rulesPage{display:none}
 body.rulesview>header,body.rulesview>section{display:none}
@@ -199,6 +209,18 @@ body.rulesview>#rulesPage{display:block}
 select.good{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
 select.bad{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
 option.good{color:var(--good)}option.bad{color:var(--bad)}
+.story h3{font-size:17px;margin:0 0 6px;color:var(--sky)}
+.story p,.story li{color:var(--mute);font-size:15px}
+.story li{margin-bottom:6px}
+.story ul{padding-left:18px;margin:0}
+.storygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px}
+@media(max-width:760px){.storygrid{grid-template-columns:minmax(0,1fr)}}
+.toplinks{display:flex;gap:18px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal[hidden]{display:none}
+.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:760px;width:100%;max-height:90vh;overflow:auto}
+.modalbox textarea{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.45 ui-monospace,Menlo,monospace}
+body.snap .story{display:none}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-4px 0 10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
 </style>
@@ -452,10 +474,59 @@ $('expImg').onclick=e=>busy(e.currentTarget,async()=>{
   await loadLib('vendor/html2canvas.min.js',()=>window.html2canvas);
   $('expMenu').open=false;document.body.classList.add('snap');
   try{const bg=getComputedStyle(document.body).backgroundColor;
-    const c=await html2canvas(document.body,{backgroundColor:bg,scale:Math.min(2,devicePixelRatio||1),ignoreElements:el=>el.id==='rulesPage',windowWidth:document.documentElement.scrollWidth});
+    const c=await html2canvas(document.body,{backgroundColor:bg,scale:Math.min(2,devicePixelRatio||1),ignoreElements:el=>el.id==='rulesPage'||el.id==='aiModal',windowWidth:document.documentElement.scrollWidth});
     const b=await new Promise(r=>c.toBlob(r,'image/png'));await dl(b,'card-plan-'+stamp()+'.png')}
   finally{document.body.classList.remove('snap')}
 });
+
+function aiPrompt(){
+  const ks=allKinds().map(([id,l])=>`- ${id}: ${l}`).join('\n');
+  const cs=CARDS.filter(c=>c.id!=='none').map(c=>`- ${c.id}: ${c.n} \u2014 ${c.note}`).join('\n');
+  return `I'm using a Singapore credit card and savings calculator. I'll attach my bank and credit card statements. Please:
+
+1. Ignore payments to the card itself, refunds, transfers between my own accounts and anything I've marked as one-off.
+2. Group my spending into lines (e.g. "Groceries", "Grab rides", "Netflix"). Give each line ONE type from the list below, based on the merchant category (MCC) it most likely uses.
+3. Work out an average monthly amount in SGD for each line. For overseas trips, give a YEARLY total instead.
+4. Suggest the best card for each line from the card list below, considering caps and FCY fees.
+5. Before the JSON, write a short table of what you found and anything you weren't sure about.
+6. End with ONLY this JSON in a code block, so I can paste it back into the calculator:
+
+{"lines":[{"name":"Groceries","type":"grocery","amount":120,"per":"month","group":"day","card":"pvtap"}]}
+
+Rules for the JSON: "type" must be one of the type ids below. "per" is "month", or "year" for overseas trips. "group" is "day" (everyday/one-time), "rec" (subscriptions and recurring bills) or "fx" (overseas trips, yearly). "card" must be one of the card ids below, or "none".
+
+Types:
+${ks}
+
+Cards:
+${cs}
+
+Please don't repeat my card numbers, account numbers or address in your answer.`;
+}
+function openModal(mode){
+  const m=$('aiModal');m.hidden=false;$('aiMsg').textContent='';
+  if(mode==='copy'){$('aiTitle').textContent='Use with Claude';$('aiHelp').textContent='Copy this prompt into a new chat with Claude and attach your statements (PDF or screenshots, with card numbers covered). Then use Export \u2192 Import from Claude to bring the result back here.';$('aiText').value=aiPrompt();$('aiText').readOnly=true;$('aiGo').textContent='Copy prompt';$('aiGo').onclick=async()=>{try{await navigator.clipboard.writeText($('aiText').value);$('aiMsg').textContent='Copied.'}catch(e){$('aiText').select();$('aiMsg').textContent='Press Ctrl/Cmd+C to copy.'}}}
+  else{$('aiTitle').textContent='Import from Claude';$('aiHelp').textContent='Paste Claude\u2019s answer (the whole reply is fine, the JSON is picked out). This replaces your spending lines; card rules, plan names and your numbers stay.';$('aiText').value='';$('aiText').readOnly=false;$('aiText').placeholder='{"lines":[ ... ]}';$('aiGo').textContent='Import';$('aiGo').onclick=doImport}
+  $('aiText').focus();
+}
+function doImport(){
+  const t=$('aiText').value,a=t.indexOf('{'),b=t.lastIndexOf('}');let d;
+  try{d=JSON.parse(t.slice(a,b+1))}catch(e){$('aiMsg').textContent='Couldn\u2019t read the JSON. Paste the code block Claude gave you.';return}
+  const L=Array.isArray(d)?d:d.lines;if(!Array.isArray(L)||!L.length){$('aiMsg').textContent='No lines found.';return}
+  const kinds=new Set(allKinds().map(k=>k[0])),ok=[];
+  L.forEach((x,i)=>{if(!x||typeof x!=='object')return;const t=kinds.has(x.type)?x.type:'online';const g=['day','rec','fx'].includes(x.group)?x.group:(x.per==='year'||t==='fxTravel'?'fx':'day');let amt=Math.max(0,+x.amount||0);if(g==='fx'&&x.per==='month')amt*=12;if(g!=='fx'&&x.per==='year')amt=amt/12;ok.push({id:'i'+Date.now().toString(36)+i,l:String(x.name||'Line '+(i+1)).slice(0,80),t,g,a:Math.round(amt*100)/100,card:C[x.card]?x.card:'none'})});
+  if(!ok.length){$('aiMsg').textContent='No usable lines found.';return}
+  if(!confirm(`Replace your spending lines with ${ok.length} lines from Claude?`))return;
+  S.cats=ok.map(({id,l,t,g})=>({id,l,t,g}));S.amt={};const best=t=>{let bi='none',bv=-1e9;CARDS.forEach(c=>{if(c.id==='none')return;const v=perDollar(c.id,t);if(v>bv){bv=v;bi=c.id}});return bi};
+  S.plan={p1:{},p2:{},p3:{}};ok.forEach(x=>{S.amt[x.id]=x.a;S.plan.p1[x.id]=best(x.t);S.plan.p2[x.id]=best(x.t);S.plan.p3[x.id]=x.card});
+  S.pname=S.pname||{};if(!S.pname.p1)S.pname.p1='Best rate per line';if(!S.pname.p3)S.pname.p3='Claude\u2019s pick';
+  $('aiModal').hidden=true;rebuild();$('rows').scrollIntoView({block:'start'});
+}
+$('expAI').onclick=()=>{$('expMenu').open=false;openModal('copy')};
+$('impAI').onclick=()=>{$('expMenu').open=false;openModal('import')};
+$('aiClose').onclick=()=>{$('aiModal').hidden=true};
+$('aiModal').addEventListener('click',e=>{if(e.target.id==='aiModal')$('aiModal').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aiModal').hidden)$('aiModal').hidden=true});
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }

@@ -95,6 +95,8 @@ canvas:active{cursor:grabbing}
 .blurb{font-size:15px;line-height:1.65;max-width:62ch;margin:0}
 .panel ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6;max-width:62ch}
 .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.also{margin-top:28px;margin-bottom:0}
+.buttons-also{margin-top:10px}
 .btn{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-size:14px;font-weight:500}
 .btn:hover{filter:brightness(1.08)}
 .btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -152,22 +154,27 @@ body[data-mode="personal"] .sec-personal{transform:translateY(0);visibility:visi
     <h1>Off the clock</h1>
     <p class="blurb">Projects I build for fun.</p>
     <div class="buttons">
-      <button class="btn" id="storyBtn" type="button" aria-expanded="false" aria-controls="story">This website</button>
-      <a class="btn" href="https://www.tiktok.com/@throwing.growing" target="_blank" rel="noopener">Pottery on TikTok</a>
-      <a class="btn" href="card-plan.html">Savings and Card Optimisation Plan</a>
+      <button class="btn" id="storyBtn" type="button" aria-expanded="false" aria-controls="story" data-label="This website">This website</button>
+      <button class="btn" id="planBtn" type="button" aria-expanded="false" aria-controls="planStory" data-label="Savings and Card Optimisation Plan">Savings and Card Optimisation Plan</button>
     </div>
     <iframe id="story" class="story" src="creating-iris.html" title="Creating this animation" hidden></iframe>
+    <iframe id="planStory" class="story" src="card-plan-story.html" title="Why and how I built the savings and card plan" hidden></iframe>
+    <p class="blurb also">And off the screen:</p>
+    <div class="buttons buttons-also">
+      <a class="btn" href="https://www.tiktok.com/@throwing.growing" target="_blank" rel="noopener">Pottery on TikTok</a>
+    </div>
   </section>
 </main>
 <script>
   // "This website" opens the story right here, under the buttons
   (function(){
-    const btn = document.getElementById('storyBtn'), story = document.getElementById('story');
-    btn.addEventListener('click', () => {
-      story.hidden = !story.hidden;
-      btn.setAttribute('aria-expanded', String(!story.hidden));
-      btn.textContent = story.hidden ? 'This website' : 'Close';
-    });
+    const pairs = [['storyBtn','story'],['planBtn','planStory']].map(([b,f]) => [document.getElementById(b), document.getElementById(f)]);
+    const set = (btn, frame, open) => { frame.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Close' : btn.dataset.label; };
+    pairs.forEach(([btn, frame]) => btn.addEventListener('click', () => {
+      const open = frame.hidden;
+      pairs.forEach(([b, f]) => set(b, f, false));
+      if (open) set(btn, frame, true);
+    }));
   })();
 </script>
 
