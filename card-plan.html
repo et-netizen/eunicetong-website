@@ -9,7 +9,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a2540;--panel:#10304f;--line:#24476b;--ink:#ffffff;--mute:#a9c4dd;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#9be7b4}
+:root{color-scheme:dark;--bg:#0a2540;--band:var(--band);--panel:#10304f;--field:var(--field);--hover:var(--hover);--line:#24476b;--ink:#ffffff;--mute:#a9c4dd;--ph:var(--ph);--sky:#8fd3ff;--pink:#ff5c8a;--ok:#9be7b4;--good:#7ee2a0;--bad:#ff8a8a}
+:root.light{color-scheme:light;--bg:#f6f8fb;--band:#ffffff;--panel:#ffffff;--field:#ffffff;--hover:#e8f1fb;--line:#d3dde8;--ink:#0d2238;--mute:#52667c;--ph:#8a9bb0;--sky:#0b67b2;--pink:#d6336c;--ok:#1f9d55;--good:#16884a;--bad:#c62828}
+.theme{position:absolute;top:14px;right:max(4vw,16px);min-height:40px;padding:6px 14px;font-size:14px}
+header.band{position:relative}
+@media(max-width:700px){header.band{padding-top:66px}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(22px,3vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
@@ -21,10 +25,10 @@ p{margin:0 0 10px}
 small,.small{font-size:13px}
 button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 button{background:transparent;border:1px solid var(--sky);color:var(--sky);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
-button:hover{background:#163d63}
+button:hover{background:var(--hover)}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-select,input{background:#0c2a47;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%}
-input::placeholder{color:#7f97b0;font-style:italic;opacity:1}
+select,input{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%}
+input::placeholder{color:var(--ph);font-style:italic;opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -45,7 +49,7 @@ input::placeholder{color:#7f97b0;font-style:italic;opacity:1}
 dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:12px 0 0;font-size:15px}
 dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .meter{margin-top:12px;font-size:13px}
-.track{height:10px;background:#0c2a47;border-radius:6px;overflow:hidden;margin:5px 0}
+.track{height:10px;background:var(--field);border-radius:6px;overflow:hidden;margin:5px 0}
 .fill{height:100%;background:var(--pink)}
 .fill.ok{background:var(--ok)}
 .bars{margin-top:18px;display:grid;gap:8px}
@@ -54,9 +58,9 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 .bar .v{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <header class="band">
+<button class="theme" id="themeBtn" type="button" aria-label="Switch light or dark mode">Light mode</button>
 <div class="wrap">
 <h1>Singapore card plan calculator</h1>
-<p class="mute">Starts with a typical Singapore resident: median salary and average spending from national surveys. Change any number to make it yours.</p>
 <div class="plans" id="plans"></div>
 <div class="bars" id="bars"></div>
 </div>
@@ -68,9 +72,9 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 </style>
-<section class="band" style="background:#0d2c4a">
+<section class="band" style="background:var(--band)">
 <div class="wrap">
-<h2>Your numbers</h2>
+<h2>Input your numbers (blank uses default)</h2>
 <p class="mute small">Grey italic numbers are national defaults. Type your own to replace them; clear a box to go back to the default.</p>
 <div class="inputs">
 <div><label for="bal">Savings balance (S$)</label><input id="bal" placeholder="" type="number" inputmode="decimal" step="1000"></div>
@@ -93,12 +97,12 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertic
 th{font-weight:600;color:var(--mute);font-size:13px}
 td.amt{width:8.5em}
 td .yr{font-size:13px;color:var(--mute);margin-top:3px}
-tr.acct td{background:#0c2a47}
+tr.acct td{background:var(--field)}
 tr.grp td{padding-top:22px;font-weight:600;font-size:17px;color:var(--sky);border-bottom:1px solid var(--sky)}
 tr.grp span{font-weight:400;font-size:14px;color:var(--mute)}
 .nmrow{display:flex;gap:6px;align-items:center}
 .nm{border-color:transparent;background:transparent;padding:6px 8px;min-height:40px}
-.nm:hover,.nm:focus{border-color:var(--line);background:#0c2a47}
+.nm:hover,.nm:focus{border-color:var(--line);background:var(--field)}
 .x{min-height:36px;min-width:36px;padding:0;border-color:var(--line);color:var(--mute);flex:none}
 .x:hover{color:var(--pink);border-color:var(--pink)}
 .kind{margin-top:4px;min-height:36px;padding:4px 8px;font-size:14px;color:var(--mute)}
@@ -109,16 +113,16 @@ tr.add td{border-bottom:0;padding-top:4px}
 </style>
 <section class="band">
 <div class="wrap">
-<h2>Where each spend goes</h2>
-<p class="mute small">Grey italic amounts are national averages per person (see sources at the bottom); type over any of them. Plan 3 starts blank: pick a card for each line. Click a name to rename it, × to remove it, and set its type so the right rewards apply.</p>
+<h2>Average monthly spending categories</h2>
 <div class="tools">
 <button id="copy1" type="button">Copy Plan 1 into Plan 3</button>
 <button id="copy2" type="button">Copy Plan 2 into Plan 3</button>
 <button id="clear3" type="button">Clear Plan 3</button>
 <button id="resetAll" type="button">Reset everything</button>
 </div>
+<div class="legend"><span><i style="background:var(--good)"></i>▲ Best card for that type</span><span><i style="background:var(--bad)"></i>▼ Lowest</span><span>Rates before monthly caps</span></div>
 <table class="stack">
-<thead><tr><th>Spending</th><th>S$ / month</th><th>Plan 1: optimised</th><th>Plan 2: with OCBC S$500</th><th>Plan 3: your pick</th></tr></thead>
+<thead id="thead"></thead>
 <tbody id="rows"></tbody>
 </table>
 </div>
@@ -131,7 +135,7 @@ tr.add td{border-bottom:0;padding-top:4px}
 ul{margin:0;padding-left:18px}
 li{margin-bottom:6px}
 </style>
-<section class="band" style="background:#0d2c4a">
+<section class="band" style="background:var(--band)">
 <div class="wrap">
 <h2>How each card is counted</h2>
 <div class="rates" id="rates"></div>
@@ -146,7 +150,7 @@ li{margin-bottom:6px}
 </ul>
 <h2 style="margin-top:28px">Where the starting numbers come from</h2>
 <ul class="mute">
-<li>Monthly salary S$6,021: median gross monthly income of full-time employed residents, including employer CPF (MOM, Labour Force in Singapore Advance Release 2026). Take-home pay is lower after employee CPF.</li>
+<li>Monthly salary S$5,000: a round figure a little below the median gross monthly income of full-time employed residents, S$6,021 including employer CPF (MOM, Labour Force in Singapore Advance Release 2026).</li>
 <li>Spending: average monthly household expenditure from the Household Expenditure Survey 2023 (SingStat), divided by 3 for an average household of about three people. Food out S$966, groceries about S$456, bus/MRT S$91, taxi and private hire S$72, clothing S$120 (S$24 online), recreation S$335, health S$474, information and communication S$270, online food S$86, insurance and financial services S$590 per household. Figures are 2023 dollars, not adjusted for inflation.</li>
 <li>Savings balance S$50,000 and S$1,000 saved a month are examples only: there is no official figure for personal bank balances.</li>
 <li>Card and account rates as published by the banks in December 2026. Rates change often; check before applying. Not financial advice.</li>
@@ -163,7 +167,16 @@ body.rulesview>#rulesPage{display:block}
 .rtable th{vertical-align:bottom;max-width:7.5em;white-space:normal}
 .rtable input{width:5.2em;min-height:36px;padding:4px 6px;font-size:15px;text-align:right}
 .rtable td:first-child,.rtable th:first-child{position:sticky;left:0;background:var(--bg);z-index:1;min-width:10em}
-.rtable tr.lim td{background:#0c2a47}
+.rtable tr.lim td{background:var(--field)}
+.addkind{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;max-width:640px}
+@media(max-width:560px){.addkind{grid-template-columns:1fr}}
+.pname{font-weight:600;color:var(--mute);min-height:36px;padding:4px 8px;font-size:14px}
+.pname::placeholder{font-style:normal;color:var(--mute)}
+select.good{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+select.bad{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+option.good{color:var(--good)}option.bad{color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-4px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
 </style>
 <section class="band" id="rulesPage">
 <div class="wrap">
@@ -174,6 +187,9 @@ body.rulesview>#rulesPage{display:block}
 <button id="resetRules" type="button">Reset card rules</button>
 </div>
 <div class="scroll"><table class="rtable" id="ruleTable"></table></div>
+<h2 style="margin-top:24px">Add your own type of spending</h2>
+<p class="mute small">For spending with its own MCC that isn't listed. Every card starts at its rate after cap; edit the row above once it's added. It then shows in each line's type list.</p>
+<div class="addkind"><input id="nkName" placeholder="e.g. Pet shops" aria-label="Name of spending type"><input id="nkMcc" placeholder="MCC, e.g. 5995" aria-label="MCC codes"><button id="nkAdd" type="button">+ Add type</button></div>
 </div>
 </section>
 
@@ -190,6 +206,7 @@ const CARDS=[
 {id:'inf',n:'OCBC INFINITY',k:'cash',r:{},base:0.016,rate:{cleaning:0,insurance:0,medical:0,instal:0},ocbc:1,nocount:['cleaning','insurance','medical','instal'],note:'1.6% cashback. Counts toward OCBC 360 Spend (S$500). Cleaning, insurance, hospitals excluded.'},
 {id:'amex',n:'Amex KrisFlyer',k:'miles',r:{rides:2,delivery:2},cap:200,base:1.3,zero:['insurance','medical','transit','instal'],note:'2 mpd on Grab up to S$200/mo, 1.3 mpd otherwise. Insurance, SimplyGo, public hospitals excluded.'},
 {id:'pm',n:'Citi PremierMiles',k:'miles',r:{fxOnline:2.2,fxChina:2.2,fxTravel:2.2},cap:0,base:1.2,zero:['insurance','instal'],note:'1.2 mpd local, 2.2 mpd foreign currency.'},
+{id:'hsbc',n:'HSBC Revolution',k:'miles',r:{dining:4,grocery:4,retail:4,rides:4,online:4,fxOnline:4,fxChina:4,fxTravel:4},cap:1000,base:0.4,zero:['insurance','instal'],note:'4 mpd on online and contactless dining, shopping, travel and rides, cap S$1,000/mo, then 0.4. Fast food and delivery coded 5814, bus/MRT and recurring bills get 0.4; groceries depend on the shop. 8 mpd with S$50k at HSBC is not modelled.'},
 {id:'uob1',n:'UOB One card',k:'cash',r:{},base:0.003,rate:{insurance:0,instal:0},uob:1,note:'0.3% assumed (the quarterly cashback needs S$600+/mo). Counts for UOB One.'}
 ];
 const C={};CARDS.forEach(c=>C[c.id]=c);
@@ -213,14 +230,16 @@ const DEFCATS=[
 const P1={dining:'lady',food:'lady',groc:'pvtap',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',med:'abs',trip:'evol',subs:'citi',ins:'abs'};
 const P2={dining:'inf',food:'lady',groc:'inf',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',med:'abs',trip:'evol',subs:'inf',ins:'abs'};
 const PLANS=[['p1','Plan 1','Optimised by category'],['p2','Plan 2','Includes OCBC S$500'],['p3','Plan 3','Your pick']];
+const PN=p=>(S.pname&&S.pname[p]&&S.pname[p].trim())||PLANS.find(x=>x[0]===p)[1];
+const allKinds=()=>KINDS.concat((S.xkinds||[]).map(k=>[k.id,k.l+(k.m?' · MCC '+k.m:'')]));
 const ACCTS=[['ocbc','OCBC 360'],['uob','UOB One'],['basic','Basic savings (0.05%)']];
 const fmt=x=>+(+x).toFixed(3);
 function defRules(){const o={};CARDS.forEach(c=>{if(c.id==='none')return;const m=c.k==='cash'?100:1,r={};KINDS.forEach(([t])=>{let v;if(c.zero&&c.zero.includes(t))v=0;else if(c.rate&&t in c.rate)v=c.rate[t];else if(c.r&&t in c.r)v=c.r[t];else v=c.base;r[t]=fmt(v*m)});o[c.id]={cap:c.cap||0,after:fmt((c.base||0)*m),r}});return o}
-const DEF={bal:50000,sal:6021,add:1000,mv:0.015,fx:3.25},DA={};DEFCATS.forEach(c=>DA[c.id]=c.a);
+const DEF={bal:50000,sal:5000,add:1000,mv:0.015,fx:3.25},DA={};DEFCATS.forEach(c=>DA[c.id]=c.a);
 const blank=v=>v===''||v==null;
 function V(k){return blank(S[k])?DEF[k]:+S[k]||0}
 function A(id){const v=S.amt[id];return Math.max(0,blank(v)?(DA[id]||0):+v||0)}
-function fresh(){const amt={};DEFCATS.forEach(c=>amt[c.id]='');return{rules:defRules(),cats:DEFCATS.map(({id,l,t,g})=>({id,l,t,g})),amt,plan:{p1:{...P1},p2:{...P2},p3:{}},acct:{p1:'ocbc',p2:'ocbc',p3:'ocbc'},bal:'',sal:'',add:'',mv:'',fx:''}}
+function fresh(){const amt={};DEFCATS.forEach(c=>amt[c.id]='');return{rules:defRules(),cats:DEFCATS.map(({id,l,t,g})=>({id,l,t,g})),amt,plan:{p1:{...P1},p2:{...P2},p3:{}},acct:{p1:'ocbc',p2:'ocbc',p3:'ocbc'},pname:{},xkinds:[],bal:'',sal:'',add:'',mv:'',fx:''}}
 let S=fresh();
 const KEY='sgcardplan.v2';
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.amt)S={...fresh(),...s}}catch(e){}
@@ -235,6 +254,8 @@ function fill(){
   if(!Array.isArray(S.cats))S.cats=fresh().cats;
   S.plan=S.plan||{};['p1','p2','p3'].forEach(p=>S.plan[p]=S.plan[p]||{});
   const d=defRules();if(!S.rules||typeof S.rules!=='object')S.rules={};for(const id in d){const x=S.rules[id];if(!x||!x.r)S.rules[id]=d[id];else KINDS.forEach(([t])=>{if(!(t in x.r))x.r[t]=d[id].r[t]})}
+  if(!Array.isArray(S.xkinds))S.xkinds=[];if(!S.pname)S.pname={};
+  S.xkinds.forEach(k=>{for(const id in S.rules){const r=S.rules[id];if(!(k.id in r.r))r.r[k.id]=r.after}});
   const D={};DEFCATS.forEach(c=>D[c.id]=c);
   S.cats.forEach(c=>{if(!(c.id in S.amt))S.amt[c.id]=D[c.id]?'':0;if(!(c.id in S.plan.p1))S.plan.p1[c.id]=P1[c.id]||'none';if(!(c.id in S.plan.p2))S.plan.p2[c.id]=P2[c.id]||'none'});
 }
@@ -281,10 +302,11 @@ function calc(p){
 }
 
 function opts(sel){return CARDS.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.n)}</option>`).join('')}
-function kindOpts(sel){return KINDS.map(([v,l])=>`<option value="${v}"${v===sel?' selected':''}>${l}</option>`).join('')}
+function kindOpts(sel){return allKinds().map(([v,l])=>`<option value="${v}"${v===sel?' selected':''}>${l}</option>`).join('')}
 function buildRows(){
+  $('thead').innerHTML=`<tr><th>Spending</th><th>S$ / month</th>${PLANS.map(([p])=>`<th><input class="pname" id="pname-${p}" value="${esc(S.pname[p]||'')}" placeholder="${PLANS.find(x=>x[0]===p)[1]}" aria-label="Name for ${p}"></th>`).join('')}</tr>`;
   const acctRow=`<tr class="acct"><td><b>Salary + savings account</b></td><td></td>${PLANS.map(([p])=>`<td><select id="acct-${p}" aria-label="Savings account ${p}">${ACCTS.map(([v,l])=>`<option value="${v}"${S.acct[p]===v?' selected':''}>${l}</option>`).join('')}</select></td>`).join('')}</tr>`;
-  const row=c=>`<tr><td><div class="nmrow"><input class="nm" id="name-${c.id}" value="${esc(c.l)}" aria-label="Spending name"><button class="x" type="button" data-del="${c.id}" aria-label="Remove ${esc(c.l)}">×</button></div><select class="kind" id="kind-${c.id}" aria-label="Type of spending">${kindOpts(c.t)}</select></td><td class="amt"><input id="amt-${c.id}" type="number" inputmode="decimal" min="0" step="1" value="${blank(S.amt[c.id])?'':esc(S.amt[c.id])}" placeholder="${DA[c.id]||0}" aria-label="${esc(c.l)} S$ per month"></td>${PLANS.map(([p])=>`<td><select id="sel-${p}-${c.id}" aria-label="${esc(c.l)} card for ${p}">${opts(S.plan[p][c.id]||'none')}</select><div class="yr" id="yr-${p}-${c.id}"></div></td>`).join('')}</tr>`;
+  const row=c=>`<tr><td><div class="nmrow"><input class="nm" id="name-${c.id}" value="${esc(c.l)}" aria-label="Spending name"><button class="x" type="button" data-del="${c.id}" aria-label="Remove ${esc(c.l)}">×</button></div><select class="kind" id="kind-${c.id}" aria-label="Type of spending">${kindOpts(c.t)}</select></td><td class="amt"><input id="amt-${c.id}" type="number" inputmode="decimal" min="0" step="1" value="${blank(S.amt[c.id])?'':esc(S.amt[c.id])}" placeholder="${DA[c.id]||0}" aria-label="${esc(c.l)} S$ per month"></td>${PLANS.map(([p])=>`<td data-l="${esc(PN(p))}"><select id="sel-${p}-${c.id}" aria-label="${esc(c.l)} card for ${p}">${opts(S.plan[p][c.id]||'none')}</select><div class="yr" id="yr-${p}-${c.id}"></div></td>`).join('')}</tr>`;
   $('rows').innerHTML=acctRow+GROUPS.map(([g,t])=>`<tr class="grp"><td colspan="5">${t} <span id="sum-${g}"></span></td></tr>`+cats().filter(c=>c.g===g).map(row).join('')+`<tr class="add"><td colspan="5"><button type="button" data-add="${g}">+ Add a line here</button></td></tr>`).join('');
 }
 function syncInputs(){['bal','sal','add','mv','fx'].forEach(k=>{$(k).placeholder=DEF[k];$(k).value=blank(S[k])?'':S[k]});cats().forEach(c=>{const i=$('amt-'+c.id);if(i){i.placeholder=DA[c.id]||0;i.value=blank(S.amt[c.id])?'':S.amt[c.id]}const n=$('name-'+c.id);if(n&&n.value!==c.l)n.value=c.l;const k=$('kind-'+c.id);if(k)k.value=c.t});PLANS.forEach(([p])=>{const a=$('acct-'+p);if(a)a.value=S.acct[p];cats().forEach(c=>{const s=$(`sel-${p}-${c.id}`);if(s)s.value=S.plan[p][c.id]||'none'})})}
@@ -295,26 +317,31 @@ function render(){
   $('plans').innerHTML=PLANS.map(([p,t,s])=>{const r=R[p],ac=S.acct[p];
     const loads=Object.entries(r.load).map(([cid,v])=>{const c=C[cid];const cap=+(S.rules[cid]?.cap)||0;const over=cap&&r.used[cid]>=cap;return `<dt>${esc(c.n)}</dt><dd>${money(v)}/mo${over?' · cap':''}</dd>`}).join('');
     const m=ac==='ocbc'?meter('OCBC card spend',r.ocbc):ac==='uob'?meter('UOB card spend (Lady\u2019s, EVOL, UOB One card)',r.uob):'No card-spend bonus on this account';
-    return `<article class="plan${p===best?' best':''}"><h3>${t}<span class="best-tag">Best</span></h3><div class="sub">${s} · ${ACCTS.find(a=>a[0]===ac)[1]}</div>
+    return `<article class="plan${p===best?' best':''}"><h3>${esc(PN(p))}<span class="best-tag">Best</span></h3><div class="sub">${s} · ${ACCTS.find(a=>a[0]===ac)[1]}</div>
     <div class="total">${money(r.tot)}<small> / yr</small></div>
     <dl><dt>Miles</dt><dd>${num(r.miles)} (${money(r.miles*V('mv'))})</dd><dt>Cashback</dt><dd>${money(r.cash)}</dd><dt>Foreign fees</dt><dd>${r.fee?'−'+money(r.fee):'S$0'}</dd><dt>Savings interest</dt><dd>${money(r.int)}</dd><dt>Bonus met</dt><dd>${r.cond.join(' + ')||'none'}</dd></dl>
     <div class="meter">${m}</div>
     <details style="margin-top:8px"><summary class="small mute">Spend per card</summary><dl>${loads||'<dt>None yet</dt><dd></dd>'}</dl></details></article>`}).join('');
   const max=Math.max(1,...PLANS.map(([p])=>R[p].tot));
-  $('bars').innerHTML=PLANS.map(([p,t])=>`<div class="bar"><span>${t}</span><div class="b" style="width:${Math.max(0,R[p].tot)/max*100}%"></div><span class="v">${money(R[p].tot)}</span></div>`).join('');
+  $('bars').innerHTML=PLANS.map(([p,t])=>`<div class="bar"><span>${esc(PN(p))}</span><div class="b" style="width:${Math.max(0,R[p].tot)/max*100}%"></div><span class="v">${money(R[p].tot)}</span></div>`).join('');
   GROUPS.forEach(([g])=>{const el=$('sum-'+g);if(el)el.textContent='· '+money(cats().filter(c=>c.g===g).reduce((s,c)=>s+A(c.id),0))+' / month'});
   PLANS.forEach(([p])=>cats().forEach(c=>{const el=$(`yr-${p}-${c.id}`);if(!el)return;const rw=R[p].rows[c.id],has=(S.plan[p][c.id]||'none')!=='none';el.textContent=has?(rw.miles?num(rw.miles)+' mi · ':'')+money(rw.val)+'/yr':''}));
+  paint();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
-function rates(){$('rates').innerHTML=CARDS.filter(c=>c.id!=='none').map(c=>`<div class="rate"><b>${esc(c.n)}</b>${esc(c.note)}</div>`).join('')}
+function rates(){$('rates').innerHTML=CARDS.filter(c=>c.id!=='none').map(c=>`<div class="rate"><b>${esc(c.n)}</b>${esc(c.note)}</div>`).join('')+'<div class="rate"><b>Other cards</b>To be added.</div>'}
+function perDollar(cid,t){const r=rateOf(cid,t),card=C[cid];let v=(r.b!=null?r.b:r.base)*(card.k==='miles'?V('mv'):1);if(FX.includes(t)&&!card.nofee)v-=V('fx')/100;return v}
+function paint(){const cs=CARDS.filter(x=>x.id!=='none');cats().forEach(c=>{const m={};cs.forEach(x=>m[x.id]=perDollar(x.id,c.t));const vs=Object.values(m),hi=Math.max(...vs),lo=Math.min(...vs),same=hi-lo<1e-9;PLANS.forEach(([p])=>{const sel=$(`sel-${p}-${c.id}`);if(!sel)return;for(const o of sel.options){if(o.value==='none'){o.className='';continue}const cl=same?'':m[o.value]>=hi-1e-9?'good':m[o.value]<=lo+1e-9?'bad':'';o.className=cl;o.textContent=C[o.value].n+(cl==='good'?'  ▲':cl==='bad'?'  ▼':'')}sel.className=sel.selectedOptions[0]?.className||''})})}
 function rebuild(){buildRows();syncInputs();render()}
 function buildRules(){
   const cs=CARDS.filter(c=>c.id!=='none');
   const inp=(id,v,lbl,st)=>`<input id="${id}" type="number" inputmode="decimal" min="0" step="${st||0.1}" value="${esc(v)}" aria-label="${esc(lbl)}">`;
   const head=`<tr><th>Type of spending</th>${cs.map(c=>`<th>${esc(c.n)}<br><span class="mute">${c.k==='cash'?'% cash':'mpd'}</span></th>`).join('')}</tr>`;
   const lim=`<tr class="lim"><td>Monthly bonus cap (S$, 0 = none)</td>${cs.map(c=>`<td>${inp('rcap-'+c.id,S.rules[c.id].cap,c.n+' monthly cap',50)}</td>`).join('')}</tr><tr class="lim"><td>Rate after cap</td>${cs.map(c=>`<td>${inp('raft-'+c.id,S.rules[c.id].after,c.n+' rate after cap')}</td>`).join('')}</tr>`;
-  const body=KINDS.map(([t,l])=>`<tr><td>${l}</td>${cs.map(c=>`<td>${inp(`rule-${c.id}-${t}`,S.rules[c.id].r[t],c.n+' on '+l)}</td>`).join('')}</tr>`).join('');
+  const xk=new Set((S.xkinds||[]).map(k=>k.id));
+  const body=allKinds().map(([t,l])=>`<tr><td>${xk.has(t)?`<div class="nmrow"><span>${esc(l)}</span><button class="x" type="button" data-delkind="${t}" aria-label="Remove ${esc(l)}">×</button></div>`:l}</td>${cs.map(c=>`<td>${inp(`rule-${c.id}-${t}`,S.rules[c.id].r[t],c.n+' on '+l)}</td>`).join('')}</tr>`).join('');
   $('ruleTable').innerHTML=`<thead>${head}</thead><tbody>${lim}${body}</tbody>`;
+  const used=new Set(cats().map(c=>c.t));void used;
 }
 
 function start(d){
@@ -328,6 +355,7 @@ document.addEventListener('input',e=>{
   else if(id.startsWith('name-')){const c=cats().find(c=>c.id===id.slice(5));if(c)c.l=e.target.value}
   else if(id.startsWith('kind-')){const c=cats().find(c=>c.id===id.slice(5));if(c)c.t=e.target.value}
   else if(id.startsWith('sel-')){const[,p,c]=id.split('-');S.plan[p][c]=e.target.value}
+  else if(id.startsWith('pname-')){S.pname[id.slice(6)]=e.target.value;document.querySelectorAll(`[id^="sel-${id.slice(6)}-"]`).forEach(x=>x.parentElement.dataset.l=PN(id.slice(6)))}
   else if(id.startsWith('acct-'))S.acct[id.slice(5)]=e.target.value;
   else if(id.startsWith('rule-')){const[,cid,t]=id.split('-');if(S.rules[cid])S.rules[cid].r[t]=e.target.value}
   else if(id.startsWith('rcap-')){const r=S.rules[id.slice(5)];if(r)r.cap=e.target.value}
@@ -345,10 +373,13 @@ $('mvCash').onclick=()=>{S.mv=0.005;syncInputs();render()};
 $('copy1').onclick=()=>{S.plan.p3={...S.plan.p1};S.acct.p3=S.acct.p1;syncInputs();render()};
 $('copy2').onclick=()=>{S.plan.p3={...S.plan.p2};S.acct.p3=S.acct.p2;syncInputs();render()};
 $('clear3').onclick=()=>{S.plan.p3={};syncInputs();render()};
-$('resetAll').onclick=()=>{S={...fresh(),rules:S.rules};rebuild()};
+$('resetAll').onclick=()=>{S={...fresh(),rules:S.rules,xkinds:S.xkinds||[]};fill();rebuild()};
 $('openRules').onclick=()=>{document.body.classList.add('rulesview');scrollTo(0,0)};
 $('closeRules').onclick=()=>{document.body.classList.remove('rulesview');$('openRules').scrollIntoView()};
-$('resetRules').onclick=()=>{S.rules=defRules();buildRules();render()};
+$('resetRules').onclick=()=>{S.rules=defRules();fill();buildRules();render()};
+$('nkAdd').onclick=()=>{const l=$('nkName').value.trim();if(!l){$('nkName').focus();return}const id='k'+Date.now().toString(36);S.xkinds.push({id,l,m:$('nkMcc').value.trim()});fill();$('nkName').value='';$('nkMcc').value='';buildRules();buildRows();syncInputs();render()};
+$('ruleTable').addEventListener('click',e=>{const b=e.target.closest('[data-delkind]');if(!b)return;const t=b.dataset.delkind;S.xkinds=S.xkinds.filter(k=>k.id!==t);for(const id in S.rules)delete S.rules[id].r[t];cats().forEach(c=>{if(c.t===t)c.t='online'});buildRules();buildRows();syncInputs();render()});
+(function(){const r=document.documentElement,b=$('themeBtn');let t='dark';try{t=localStorage.getItem('sgcardplan.theme')||'dark'}catch(e){}const set=v=>{t=v;r.classList.toggle('light',v==='light');b.textContent=v==='light'?'Dark mode':'Light mode';try{localStorage.setItem('sgcardplan.theme',v)}catch(e){}};set(t);b.onclick=()=>set(t==='light'?'dark':'light')})();
 addEventListener('claude:export',e=>e.detail.setRows('#rows',cats().map(c=>({Spending:c.l,'S$/month':String(S.amt[c.id]),'Plan 1':C[S.plan.p1[c.id]||'none'].n,'Plan 2':C[S.plan.p2[c.id]||'none'].n,'Plan 3':C[S.plan.p3[c.id]||'none'].n}))));
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
