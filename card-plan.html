@@ -103,6 +103,13 @@ td.amt{width:8.5em}
 td .yr{font-size:13px;color:var(--mute);margin-top:3px}
 tr.acct td{background:var(--field)}
 tr.grp td{padding-top:22px;font-weight:600;font-size:17px;color:var(--sky);border-bottom:1px solid var(--sky)}
+
+.fxbox{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.fxbox h3{margin:0 0 6px;font-size:18px;font-weight:600}
+.yrtag{display:inline-block;background:var(--pink);color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:4px}
+.fxbox .yr{line-height:1.45}
+.fxbox .neg,td .yr .neg{color:var(--pink)}
+.fxbox .warn{margin:6px 0 12px;max-width:none}
 tr.gnote td{font-size:13px;color:var(--mute);padding-top:6px;padding-bottom:8px;border-bottom:0}
 tr.grp span{font-weight:400;font-size:14px;color:var(--mute)}
 .nmrow{display:flex;gap:6px;align-items:center}
@@ -130,6 +137,12 @@ tr.add td{border-bottom:0;padding-top:4px}
 <thead id="thead"></thead>
 <tbody id="rows"></tbody>
 </table>
+<div class="fxbox">
+<h3>Overseas yearly spending <span id="sum-fx" class="mute"></span></h3>
+<p class="mute small">Enter <b>yearly</b> totals in SGD, e.g. one S$3,000 trip a year. FCY means the charge is in a currency other than SGD: spending overseas, or websites that bill in USD, CNY and so on. Most cards add an FCY fee (the % set under "Input your numbers"); UOB EVOL doesn't. Results below are per year: rewards earned, minus the FCY fee.</p>
+<p class="warn"><b>Monthly caps are not counted here.</b> Card bonus caps reset every month, but this box spreads your yearly amount evenly over 12 months. If you spend a lot in one month (e.g. a S$3,000 trip), anything above that card's monthly cap earns only the base rate, so your real rewards will be lower than shown. Check the cap in the credit card summary below.</p>
+<table class="stack"><thead id="fxhead"></thead><tbody id="fxrows"></tbody></table>
+</div>
 </div>
 </section>
 
@@ -215,8 +228,8 @@ const CARDS=[
 const TNC={"lady": "https://www.uob.com.sg/ladys-tncs", "pvtap": "https://www.uob.com.sg/web-resources/personal/pdf/personal/cards/credit-cards/rewards-cards/uob-preferred-platinum-visa-card/terms-and-conditions-for-preferred-plat-visa.pdf", "pvweb": "https://www.uob.com.sg/web-resources/personal/pdf/personal/cards/credit-cards/rewards-cards/uob-preferred-platinum-visa-card/terms-and-conditions-for-preferred-plat-visa.pdf", "citi": "https://www.citibank.com.sg/credit-cards/pdf/rewards-exclusion-list.pdf", "pm": "https://www.citibank.com.sg/credit-cards/pdf/rewards-exclusion-list.pdf", "abs": "https://www.uob.com.sg/absolutetncs", "evol": "https://www.uob.com.sg/evoltncs", "inf": "https://www.ocbc.com/iwov-resources/sg/ocbc/personal/pdf/cards/tncs-governing-ocbc-infinity-cashback-card-programme.pdf", "amex": "https://www.americanexpress.com/content/dam/amex/sg/campaigns/pdfs/krisflyer-credit-card.pdf", "hsbc": "https://www.hsbc.com.sg/content/dam/hsbc/sg/documents/credit-cards/revolution/offers/revolution-credit-card-reward-points-terms-and-conditions.pdf", "uob1": "https://www.uob.com.sg/onetncs"};
 const C={};CARDS.forEach(c=>C[c.id]=c);
 const FX=['fxOnline','fxChina','fxTravel'];
-const KINDS=[['dining','Dining in person · MCC 5812, 5814'],['delivery','Food delivery · MCC 5499, 5814'],['grocery','Groceries (in-store) · MCC 5411'],['retail','In-store shopping · MCC 5311, 5651, 5995'],['transit','Bus / MRT · MCC 4111'],['rides','Grab / taxi rides · MCC 4121'],['online','Online shopping · MCC varies by shop'],['subs','Subscription · MCC 4814, 5817, 5818'],['cleaning','Cleaning service · MCC 7349'],['insurance','Insurance · MCC 6300'],['medical','Medical · MCC 8011, 8062'],['instal','Instalment plan (IPP) · any MCC'],['fxOnline','FCY online (USD etc.) · any MCC'],['fxChina','FCY China online (CNY) · any MCC'],['fxTravel','FCY overseas, in person · any MCC']];
-const GROUPS=[['day','Everyday and one-time spending'],['rec','Subscriptions and recurring bills'],['fx','Overseas and foreign-currency (FCY) spending','FCY = charged in a currency other than SGD: spending overseas, or on websites that bill in USD, CNY and so on. Enter the SGD amount. Every card except UOB EVOL adds an FCY fee (about 3.25%) on top, which is taken off each plan\u2019s total.']];
+const KINDS=[['dining','Dining in person · MCC 5812, 5814'],['delivery','Food delivery · MCC 5499, 5814'],['grocery','Groceries (in-store) · MCC 5411'],['retail','In-store shopping · MCC 5311, 5651, 5995'],['transit','Bus / MRT · MCC 4111'],['rides','Grab / taxi rides · MCC 4121'],['online','Online shopping · MCC varies by shop'],['subs','Subscription · MCC 4814, 5817, 5818'],['cleaning','Cleaning service · MCC 7349'],['insurance','Insurance · MCC 6300'],['medical','Medical · MCC 8011, 8062'],['instal','Instalment plan (IPP) · any MCC'],['fxOnline','FCY online – others (USD etc.) · any MCC'],['fxChina','FCY online – China (e.g. Taobao) · MCC 5311'],['fxTravel','FCY overseas, in person · any MCC']];
+const GROUPS=[['day','Everyday and one-time spending'],['rec','Subscriptions and recurring bills'],['fx','Overseas and foreign-currency (FCY) spending']];
 const DEFCATS=[
 ['dining','Food \u2013 eating out (hawker, caf\u00e9s, restaurants)','dining',293,'day'],
 ['food','Food \u2013 delivery (GrabFood, foodpanda)','delivery',29,'day'],
@@ -231,8 +244,8 @@ const DEFCATS=[
 ['subs','Mobile, internet and streaming','subs',90,'rec'],
 ['ins','Insurance and financial services','insurance',197,'rec'],
 ['trip','Overseas trips, in person (monthly average)','fxTravel',0,'fx'],
-['fxweb','Overseas websites and apps (USD etc.)','fxOnline',0,'fx'],
-['fxcn','Taobao / China shopping (CNY)','fxChina',0,'fx']
+['fxweb','Overseas online – others (USD etc.)','fxOnline',0,'fx'],
+['fxcn','Overseas online – China (e.g. Taobao)','fxChina',0,'fx']
 ].map(([id,l,t,a,g])=>({id,l,t,a,g}));
 const P1={dining:'lady',food:'lady',groc:'pvtap',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',med:'abs',trip:'evol',subs:'citi',ins:'abs',fxweb:'evol',fxcn:'evol'};
 const P2={dining:'inf',food:'lady',groc:'inf',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',med:'abs',trip:'evol',subs:'inf',ins:'abs',fxweb:'evol',fxcn:'evol'};
@@ -291,7 +304,7 @@ function interest(acct,ocbcSpend,uobSpend){
 function calc(p){
   const used={},rows={};let miles=0,cash=0,fee=0,ocbc=0,uob=0;const load={};
   cats().forEach(c=>{
-    const amt=A(c.id),cid=S.plan[p][c.id]||'none',card=C[cid]||C.none,r=rateOf(cid,c.t);
+    const amt=A(c.id)/(c.g==='fx'?12:1),cid=S.plan[p][c.id]||'none',card=C[cid]||C.none,r=rateOf(cid,c.t);
     let e;
     if(r.b!=null){const left=Math.max(0,r.cap-(used[cid]||0)),bA=Math.min(amt,left);used[cid]=(used[cid]||0)+bA;e=bA*r.b+(amt-bA)*r.base}
     else e=amt*r.base;
@@ -302,20 +315,24 @@ function calc(p){
     if(card.ocbc&&!(card.nocount||[]).includes(c.t))ocbc+=amt;
     if(card.uob)uob+=amt;
     if(cid!=='none')load[cid]=(load[cid]||0)+amt;
-    rows[c.id]={val:(val-f)*12,miles:card.k==='miles'?e*12:0};
+    rows[c.id]={val:(val-f)*12,miles:card.k==='miles'?e*12:0,earn:val*12,fee:f*12};
   });
   const it=interest(S.acct[p],ocbc,uob);
   const tot=it.v+(miles*V('mv')+cash-fee)*12;
   return{miles:miles*12,cash:cash*12,fee:fee*12,int:it.v,cond:it.cond,ocbc,uob,tot,rows,used,load};
 }
 
+function fxOpts(sel){const fee=V('fx');return CARDS.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.n)}${c.id==='none'?'':c.nofee?' (no FCY fee)':' (+'+fee+'% FCY)'}</option>`).join('')}
 function opts(sel){return CARDS.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.n)}</option>`).join('')}
 function kindOpts(sel){return allKinds().map(([v,l])=>`<option value="${v}"${v===sel?' selected':''}>${l}</option>`).join('')}
 function buildRows(){
   $('thead').innerHTML=`<tr><th>Spending</th><th>S$ / month</th>${PLANS.map(([p])=>`<th><input class="pname" id="pname-${p}" value="${esc(S.pname[p]||'')}" placeholder="${PLANS.find(x=>x[0]===p)[1]}" aria-label="Name for ${p}"></th>`).join('')}</tr>`;
   const acctRow=`<tr class="acct"><td><b>Salary + savings account</b></td><td></td>${PLANS.map(([p])=>`<td><select id="acct-${p}" aria-label="Savings account ${p}">${ACCTS.map(([v,l])=>`<option value="${v}"${S.acct[p]===v?' selected':''}>${l}</option>`).join('')}</select></td>`).join('')}</tr>`;
+  const fxRow=c=>`<tr><td><div class="nmrow"><input class="nm" id="name-${c.id}" value="${esc(c.l)}" aria-label="Spending name"><button class="x" type="button" data-del="${c.id}" aria-label="Remove ${esc(c.l)}">×</button></div><select class="kind" id="kind-${c.id}" aria-label="Type of spending">${kindOpts(c.t)}</select></td><td class="amt"><input id="amt-${c.id}" type="number" inputmode="decimal" min="0" step="50" value="${blank(S.amt[c.id])?'':esc(S.amt[c.id])}" placeholder="${DA[c.id]||0}" aria-label="${esc(c.l)} S$ per year"></td>${PLANS.map(([p])=>`<td data-l="${esc(PN(p))}"><select class="fxsel" id="sel-${p}-${c.id}" aria-label="${esc(c.l)} card for ${p}">${fxOpts(S.plan[p][c.id]||'none')}</select><div class="yr" id="yr-${p}-${c.id}"></div></td>`).join('')}</tr>`;
+  $('fxhead').innerHTML=`<tr><th>Spending</th><th>S$ / YEAR</th>${PLANS.map(([p])=>`<th>${esc(PN(p))}</th>`).join('')}</tr>`;
+  $('fxrows').innerHTML=cats().filter(c=>c.g==='fx').map(fxRow).join('')+`<tr class="add"><td colspan="5"><button type="button" data-add="fx">+ Add a line here</button></td></tr>`;
   const row=c=>`<tr><td><div class="nmrow"><input class="nm" id="name-${c.id}" value="${esc(c.l)}" aria-label="Spending name"><button class="x" type="button" data-del="${c.id}" aria-label="Remove ${esc(c.l)}">×</button></div><select class="kind" id="kind-${c.id}" aria-label="Type of spending">${kindOpts(c.t)}</select></td><td class="amt"><input id="amt-${c.id}" type="number" inputmode="decimal" min="0" step="1" value="${blank(S.amt[c.id])?'':esc(S.amt[c.id])}" placeholder="${DA[c.id]||0}" aria-label="${esc(c.l)} S$ per month"></td>${PLANS.map(([p])=>`<td data-l="${esc(PN(p))}"><select id="sel-${p}-${c.id}" aria-label="${esc(c.l)} card for ${p}">${opts(S.plan[p][c.id]||'none')}</select><div class="yr" id="yr-${p}-${c.id}"></div></td>`).join('')}</tr>`;
-  $('rows').innerHTML=acctRow+GROUPS.map(([g,t])=>`<tr class="grp"><td colspan="5">${t} <span id="sum-${g}"></span></td></tr>`+(GROUPS.find(x=>x[0]===g)[2]?`<tr class="gnote"><td colspan="5">${GROUPS.find(x=>x[0]===g)[2]}</td></tr>`:'')+cats().filter(c=>c.g===g).map(row).join('')+`<tr class="add"><td colspan="5"><button type="button" data-add="${g}">+ Add a line here</button></td></tr>`).join('');
+  $('rows').innerHTML=acctRow+GROUPS.filter(([g])=>g!=='fx').map(([g,t])=>`<tr class="grp"><td colspan="5">${t} <span id="sum-${g}"></span></td></tr>`+(GROUPS.find(x=>x[0]===g)[2]?`<tr class="gnote"><td colspan="5">${GROUPS.find(x=>x[0]===g)[2]}</td></tr>`:'')+cats().filter(c=>c.g===g).map(row).join('')+`<tr class="add"><td colspan="5"><button type="button" data-add="${g}">+ Add a line here</button></td></tr>`).join('');
 }
 function syncInputs(){['bal','sal','add','mv','fx'].forEach(k=>{$(k).placeholder=DEF[k];$(k).value=blank(S[k])?'':S[k]});cats().forEach(c=>{const i=$('amt-'+c.id);if(i){i.placeholder=DA[c.id]||0;i.value=blank(S.amt[c.id])?'':S.amt[c.id]}const n=$('name-'+c.id);if(n&&n.value!==c.l)n.value=c.l;const k=$('kind-'+c.id);if(k)k.value=c.t});PLANS.forEach(([p])=>{const a=$('acct-'+p);if(a)a.value=S.acct[p];cats().forEach(c=>{const s=$(`sel-${p}-${c.id}`);if(s)s.value=S.plan[p][c.id]||'none'})})}
 function meter(lbl,v){const ok=v>=500;return `${lbl}: <b>${money(v)}</b> of S$500 /mo ${ok?'✓':''}<div class="track"><div class="fill${ok?' ok':''}" style="width:${Math.min(100,v/5)}%"></div></div>`}
@@ -332,14 +349,17 @@ function render(){
     <details style="margin-top:8px"><summary class="small mute">Spend per card</summary><dl>${loads||'<dt>None yet</dt><dd></dd>'}</dl></details></article>`}).join('');
   const max=Math.max(1,...PLANS.map(([p])=>R[p].tot));
   $('bars').innerHTML=PLANS.map(([p,t])=>`<div class="bar"><span>${esc(PN(p))}</span><div class="b" style="width:${Math.max(0,R[p].tot)/max*100}%"></div><span class="v">${money(R[p].tot)}</span></div>`).join('');
-  GROUPS.forEach(([g])=>{const el=$('sum-'+g);if(el)el.textContent='· '+money(cats().filter(c=>c.g===g).reduce((s,c)=>s+A(c.id),0))+' / month'});
-  PLANS.forEach(([p])=>cats().forEach(c=>{const el=$(`yr-${p}-${c.id}`);if(!el)return;const rw=R[p].rows[c.id],has=(S.plan[p][c.id]||'none')!=='none';el.textContent=has?(rw.miles?num(rw.miles)+' mi · ':'')+money(rw.val)+'/yr':''}));
+  GROUPS.forEach(([g])=>{const el=$('sum-'+g);if(el)el.textContent='· '+money(cats().filter(c=>c.g===g).reduce((s,c)=>s+A(c.id),0))+(g==='fx'?' / year':' / month')});
+  const fh=$('fxhead');if(fh)PLANS.forEach(([p],i)=>{const th=fh.rows[0]?.cells[i+2];if(th)th.textContent=PN(p)});
+  PLANS.forEach(([p])=>cats().forEach(c=>{const el=$(`yr-${p}-${c.id}`);if(!el)return;const rw=R[p].rows[c.id],has=(S.plan[p][c.id]||'none')!=='none';
+    if(c.g!=='fx'&&FX.includes(c.t)){el.innerHTML=has?`+${money(rw.earn)} rewards${rw.miles?' ('+num(rw.miles)+' mi)':''}<br><span class="${rw.fee?'neg':''}">−${money(rw.fee)} FCY fee</span><br><b class="${rw.val<0?'neg':''}">= ${rw.val<0?'−':''}${money(Math.abs(rw.val))}/yr</b>`:'';return}
+    if(c.g==='fx'){el.innerHTML=has?`+${money(rw.earn)} rewards${rw.miles?' ('+num(rw.miles)+' mi)':''}<br><span class="${rw.fee?'neg':''}">−${money(rw.fee)} FCY fee</span><br><b class="${rw.val<0?'neg':''}">= ${rw.val<0?'−':''}${money(Math.abs(rw.val))} / year</b>`:'';return}el.textContent=has?(rw.miles?num(rw.miles)+' mi · ':'')+money(rw.val)+'/yr':''}));
   paint();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 function rates(){$('rates').innerHTML=CARDS.filter(c=>c.id!=='none').map(c=>`<div class="rate"><b>${esc(c.n)}</b>${esc(c.note)}${TNC[c.id]?` <a class="tnc" href="${TNC[c.id]}" target="_blank" rel="noopener">T&amp;Cs and exclusions ↗</a>`:''}</div>`).join('')+'<div class="rate"><b>Other cards</b>To be added.</div>'}
 function perDollar(cid,t){const r=rateOf(cid,t),card=C[cid];let v=(r.b!=null?r.b:r.base)*(card.k==='miles'?V('mv'):1);if(FX.includes(t)&&!card.nofee)v-=V('fx')/100;return v}
-function paint(){const cs=CARDS.filter(x=>x.id!=='none');cats().forEach(c=>{const m={};cs.forEach(x=>m[x.id]=perDollar(x.id,c.t));const vs=Object.values(m),hi=Math.max(...vs),lo=Math.min(...vs),same=hi-lo<1e-9;PLANS.forEach(([p])=>{const sel=$(`sel-${p}-${c.id}`);if(!sel)return;for(const o of sel.options){if(o.value==='none'){o.className='';continue}const cl=same?'':m[o.value]>=hi-1e-9?'good':m[o.value]<=lo+1e-9?'bad':'';o.className='';o.textContent=(cl==='good'?'▲ ':cl==='bad'?'▼ ':'')+C[o.value].n}sel.className=''})})}
+function paint(){const cs=CARDS.filter(x=>x.id!=='none'),fee=V('fx');cats().forEach(c=>{if(c.g==='fx'){PLANS.forEach(([p])=>{const sel=$(`sel-${p}-${c.id}`);if(!sel)return;for(const o of sel.options){const cd=C[o.value];o.textContent=cd.n+(o.value==='none'?'':cd.nofee?' (no FCY fee)':' (+'+fee+'% FCY)')}});return}const m={};cs.forEach(x=>m[x.id]=perDollar(x.id,c.t));const vs=Object.values(m),hi=Math.max(...vs),lo=Math.min(...vs),same=hi-lo<1e-9;PLANS.forEach(([p])=>{const sel=$(`sel-${p}-${c.id}`);if(!sel)return;for(const o of sel.options){if(o.value==='none'){o.className='';continue}const cl=same?'':m[o.value]>=hi-1e-9?'good':m[o.value]<=lo+1e-9?'bad':'';o.className='';o.textContent=(cl==='good'?'▲ ':cl==='bad'?'▼ ':'')+C[o.value].n+(FX.includes(c.t)?(C[o.value].nofee?' (no FCY fee)':' (+'+fee+'% FCY)'):'')}sel.className=''})})}
 function rebuild(){buildRows();syncInputs();render()}
 function buildRules(){
   const cs=CARDS.filter(c=>c.id!=='none');
@@ -371,11 +391,12 @@ document.addEventListener('input',e=>{
   else return;
   render();
 });
-$('rows').addEventListener('click',e=>{
+const rowClick=e=>{
   const del=e.target.closest('[data-del]'),add=e.target.closest('[data-add]');
   if(del){const id=del.dataset.del;S.cats=cats().filter(c=>c.id!==id);delete S.amt[id];['p1','p2','p3'].forEach(p=>delete S.plan[p][id]);rebuild()}
   if(add){const g=add.dataset.add,id='c'+Date.now().toString(36);S.cats.push({id,l:'New spending',t:g==='rec'?'subs':g==='fx'?'fxTravel':'online',g});S.amt[id]='';['p1','p2','p3'].forEach(p=>S.plan[p][id]='none');rebuild();const n=$('name-'+id);if(n){n.focus();n.select()}}
-});
+};
+$('rows').addEventListener('click',rowClick);$('fxrows').addEventListener('click',rowClick);
 $('mvFly').onclick=()=>{S.mv='';syncInputs();render()};
 $('mvCash').onclick=()=>{S.mv=0.005;syncInputs();render()};
 $('copy1').onclick=()=>{S.plan.p3={...S.plan.p1};S.acct.p3=S.acct.p1;syncInputs();render()};
