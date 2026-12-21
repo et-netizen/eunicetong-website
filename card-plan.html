@@ -85,7 +85,7 @@ label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 <div><label for="sal">Monthly salary (S$)</label><input id="sal" placeholder="" type="number" inputmode="decimal" step="100"></div>
 <div><label for="add">Added to savings each month (S$)</label><input id="add" placeholder="" type="number" inputmode="decimal" step="100"></div>
 <div><label for="mv">Value of 1 mile (S$)</label><input id="mv" placeholder="" type="number" inputmode="decimal" step="0.001"></div>
-<div><label for="fx">Foreign fee on normal cards</label><input id="fx" placeholder="" type="number" inputmode="decimal" step="0.05"></div>
+<div><label for="fx">FCY fee on most cards (%)</label><input id="fx" placeholder="" type="number" inputmode="decimal" step="0.05"></div>
 </div>
 <div class="presets">
 <button id="mvFly" type="button">Miles for flights (1.5¢)</button>
@@ -103,6 +103,7 @@ td.amt{width:8.5em}
 td .yr{font-size:13px;color:var(--mute);margin-top:3px}
 tr.acct td{background:var(--field)}
 tr.grp td{padding-top:22px;font-weight:600;font-size:17px;color:var(--sky);border-bottom:1px solid var(--sky)}
+tr.gnote td{font-size:13px;color:var(--mute);padding-top:6px;padding-bottom:8px;border-bottom:0}
 tr.grp span{font-weight:400;font-size:14px;color:var(--mute)}
 .nmrow{display:flex;gap:6px;align-items:center}
 .nm{border-color:transparent;background:transparent;padding:6px 8px;min-height:40px}
@@ -151,7 +152,7 @@ li{margin-bottom:6px}
 <ul class="mute">
 <li>OCBC 360 (rates from 1 Dec 2026): 0.05% base, plus Salary 1.2% / 2.4%, Save 0.6% / 1.6%, Spend 0.35% on the first S$75k / next S$25k. Save needs your balance up S$500+ each month; Spend needs S$500+ on an OCBC card.</li>
 <li>UOB One: 1% / 2.5% / 3.4% on the first S$75k / next S$50k / next S$25k, if your salary goes in and S$500 is spent on Lady's, EVOL or the UOB One card (insurance counts).</li>
-<li>Foreign-currency spend (overseas websites, Taobao, travel) pays the foreign fee on every card except UOB EVOL.</li>
+<li>FCY (foreign-currency) spend, i.e. anything charged in a currency other than SGD, pays an FCY fee of about 3.25% on every card except UOB EVOL. A shop that lets you pay in SGD while overseas still usually charges you a conversion markup.</li>
 <li>UOB cards round points down per S$5 per charge (SimplyGo and Lady's bonus excepted). Keep S$1–4 charges on Citi Rewards, Absolute or INFINITY.</li>
 <li>Assumptions to check: subscriptions earning 4 mpd on Citi Rewards, bus and Grab counting toward OCBC's S$500, and the UOB One card's 0.3% base cashback. Card annual fees are assumed waived.</li>
 <li>Card and account rates as published by the banks in December 2026. Rates change often; check before applying. Not financial advice.</li>
@@ -204,7 +205,7 @@ const CARDS=[
 {id:'pvweb',n:'UOB PPV (online)',k:'miles',r:{online:4,delivery:4,fxChina:4},cap:600,base:0.4,zero:['insurance','instal'],note:'4 mpd on listed online shops and GrabFood, cap S$600/mo. Grab/Gojek rides and subscriptions get 0.4.'},
 {id:'citi',n:'Citi Rewards',k:'miles',r:{online:4,delivery:4,rides:4,subs:4,fxOnline:4,fxChina:4},cap:1000,base:0.4,zero:['insurance','instal'],note:'4 mpd on most online spend incl. Grab/Gojek, cap S$1,000/mo. No S$5 rounding.'},
 {id:'abs',n:'UOB Absolute Cashback',k:'cash',r:{},base:0.017,rate:{medical:0.003,instal:0},note:'1.7% on almost everything incl. insurance; healthcare 0.3%.'},
-{id:'evol',n:'UOB EVOL',k:'cash',r:{},base:0.003,rate:{fxOnline:0.01,fxTravel:0.01,fxChina:0.005,instal:0},nofee:1,uob:1,note:'0% foreign fee. 1% overseas (0.5% China, Europe, Australia). 0.3% assumed on local spend.'},
+{id:'evol',n:'UOB EVOL',k:'cash',r:{},base:0.003,rate:{fxOnline:0.01,fxTravel:0.01,fxChina:0.005,instal:0},nofee:1,uob:1,note:'0% FCY fee. 1% overseas (0.5% China, Europe, Australia). 0.3% assumed on local spend.'},
 {id:'inf',n:'OCBC INFINITY',k:'cash',r:{},base:0.016,rate:{cleaning:0,insurance:0,medical:0,instal:0},ocbc:1,nocount:['cleaning','insurance','medical','instal'],note:'1.6% cashback. Counts toward OCBC 360 Spend (S$500). Cleaning, insurance, hospitals excluded.'},
 {id:'amex',n:'Amex KrisFlyer',k:'miles',r:{rides:2,delivery:2},cap:200,base:1.3,zero:['insurance','medical','transit','instal'],note:'2 mpd on Grab up to S$200/mo, 1.3 mpd otherwise. Insurance, SimplyGo, public hospitals excluded.'},
 {id:'pm',n:'Citi PremierMiles',k:'miles',r:{fxOnline:2.2,fxChina:2.2,fxTravel:2.2},cap:0,base:1.2,zero:['insurance','instal'],note:'1.2 mpd local, 2.2 mpd foreign currency.'},
@@ -214,8 +215,8 @@ const CARDS=[
 const TNC={"lady": "https://www.uob.com.sg/ladys-tncs", "pvtap": "https://www.uob.com.sg/web-resources/personal/pdf/personal/cards/credit-cards/rewards-cards/uob-preferred-platinum-visa-card/terms-and-conditions-for-preferred-plat-visa.pdf", "pvweb": "https://www.uob.com.sg/web-resources/personal/pdf/personal/cards/credit-cards/rewards-cards/uob-preferred-platinum-visa-card/terms-and-conditions-for-preferred-plat-visa.pdf", "citi": "https://www.citibank.com.sg/credit-cards/pdf/rewards-exclusion-list.pdf", "pm": "https://www.citibank.com.sg/credit-cards/pdf/rewards-exclusion-list.pdf", "abs": "https://www.uob.com.sg/absolutetncs", "evol": "https://www.uob.com.sg/evoltncs", "inf": "https://www.ocbc.com/iwov-resources/sg/ocbc/personal/pdf/cards/tncs-governing-ocbc-infinity-cashback-card-programme.pdf", "amex": "https://www.americanexpress.com/content/dam/amex/sg/campaigns/pdfs/krisflyer-credit-card.pdf", "hsbc": "https://www.hsbc.com.sg/content/dam/hsbc/sg/documents/credit-cards/revolution/offers/revolution-credit-card-reward-points-terms-and-conditions.pdf", "uob1": "https://www.uob.com.sg/onetncs"};
 const C={};CARDS.forEach(c=>C[c.id]=c);
 const FX=['fxOnline','fxChina','fxTravel'];
-const KINDS=[['dining','Dining in person · MCC 5812, 5814'],['delivery','Food delivery · MCC 5499, 5814'],['grocery','Groceries (in-store) · MCC 5411'],['retail','In-store shopping · MCC 5311, 5651, 5995'],['transit','Bus / MRT · MCC 4111'],['rides','Grab / taxi rides · MCC 4121'],['online','Online shopping · MCC varies by shop'],['subs','Subscription · MCC 4814, 5817, 5818'],['cleaning','Cleaning service · MCC 7349'],['insurance','Insurance · MCC 6300'],['medical','Medical · MCC 8011, 8062'],['instal','Instalment plan (IPP) · any MCC'],['fxOnline','Foreign-currency online · any MCC'],['fxChina','China online (CNY) · any MCC'],['fxTravel','Overseas, in person · any MCC']];
-const GROUPS=[['day','Everyday and one-time spending'],['rec','Subscriptions and recurring bills']];
+const KINDS=[['dining','Dining in person · MCC 5812, 5814'],['delivery','Food delivery · MCC 5499, 5814'],['grocery','Groceries (in-store) · MCC 5411'],['retail','In-store shopping · MCC 5311, 5651, 5995'],['transit','Bus / MRT · MCC 4111'],['rides','Grab / taxi rides · MCC 4121'],['online','Online shopping · MCC varies by shop'],['subs','Subscription · MCC 4814, 5817, 5818'],['cleaning','Cleaning service · MCC 7349'],['insurance','Insurance · MCC 6300'],['medical','Medical · MCC 8011, 8062'],['instal','Instalment plan (IPP) · any MCC'],['fxOnline','FCY online (USD etc.) · any MCC'],['fxChina','FCY China online (CNY) · any MCC'],['fxTravel','FCY overseas, in person · any MCC']];
+const GROUPS=[['day','Everyday and one-time spending'],['rec','Subscriptions and recurring bills'],['fx','Overseas and foreign-currency (FCY) spending','FCY = charged in a currency other than SGD: spending overseas, or on websites that bill in USD, CNY and so on. Enter the SGD amount. Every card except UOB EVOL adds an FCY fee (about 3.25%) on top, which is taken off each plan\u2019s total.']];
 const DEFCATS=[
 ['dining','Food \u2013 eating out (hawker, caf\u00e9s, restaurants)','dining',293,'day'],
 ['food','Food \u2013 delivery (GrabFood, foodpanda)','delivery',29,'day'],
@@ -226,12 +227,15 @@ const DEFCATS=[
 ['shop','Online shopping','online',8,'day'],
 ['rec','Recreation, sport and culture','retail',112,'day'],
 ['med','Health and medical','medical',158,'day'],
-['trip','Overseas trips (monthly average)','fxTravel',0,'day'],
+
 ['subs','Mobile, internet and streaming','subs',90,'rec'],
-['ins','Insurance and financial services','insurance',197,'rec']
+['ins','Insurance and financial services','insurance',197,'rec'],
+['trip','Overseas trips, in person (monthly average)','fxTravel',0,'fx'],
+['fxweb','Overseas websites and apps (USD etc.)','fxOnline',0,'fx'],
+['fxcn','Taobao / China shopping (CNY)','fxChina',0,'fx']
 ].map(([id,l,t,a,g])=>({id,l,t,a,g}));
-const P1={dining:'lady',food:'lady',groc:'pvtap',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',med:'abs',trip:'evol',subs:'citi',ins:'abs'};
-const P2={dining:'inf',food:'lady',groc:'inf',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',med:'abs',trip:'evol',subs:'inf',ins:'abs'};
+const P1={dining:'lady',food:'lady',groc:'pvtap',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',med:'abs',trip:'evol',subs:'citi',ins:'abs',fxweb:'evol',fxcn:'evol'};
+const P2={dining:'inf',food:'lady',groc:'inf',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',med:'abs',trip:'evol',subs:'inf',ins:'abs',fxweb:'evol',fxcn:'evol'};
 const PLANS=[['p1','Plan 1','Optimised by category'],['p2','Plan 2','Includes OCBC S$500'],['p3','Plan 3','Your pick']];
 const PN=p=>(S.pname&&S.pname[p]&&S.pname[p].trim())||PLANS.find(x=>x[0]===p)[1];
 const allKinds=()=>KINDS.concat((S.xkinds||[]).map(k=>[k.id,k.l+(k.m?' · MCC '+k.m:'')]));
@@ -260,6 +264,7 @@ function fill(){
   if(!Array.isArray(S.xkinds))S.xkinds=[];if(!S.pname)S.pname={};
   S.xkinds.forEach(k=>{for(const id in S.rules){const r=S.rules[id];if(!(k.id in r.r))r.r[k.id]=r.after}});
   const D={};DEFCATS.forEach(c=>D[c.id]=c);
+  S.cats.forEach(c=>{if(c.id==='trip')c.g='fx'});
   S.cats.forEach(c=>{if(!(c.id in S.amt))S.amt[c.id]=D[c.id]?'':0;if(!(c.id in S.plan.p1))S.plan.p1[c.id]=P1[c.id]||'none';if(!(c.id in S.plan.p2))S.plan.p2[c.id]=P2[c.id]||'none'});
 }
 function rateOf(cid,t){
@@ -310,7 +315,7 @@ function buildRows(){
   $('thead').innerHTML=`<tr><th>Spending</th><th>S$ / month</th>${PLANS.map(([p])=>`<th><input class="pname" id="pname-${p}" value="${esc(S.pname[p]||'')}" placeholder="${PLANS.find(x=>x[0]===p)[1]}" aria-label="Name for ${p}"></th>`).join('')}</tr>`;
   const acctRow=`<tr class="acct"><td><b>Salary + savings account</b></td><td></td>${PLANS.map(([p])=>`<td><select id="acct-${p}" aria-label="Savings account ${p}">${ACCTS.map(([v,l])=>`<option value="${v}"${S.acct[p]===v?' selected':''}>${l}</option>`).join('')}</select></td>`).join('')}</tr>`;
   const row=c=>`<tr><td><div class="nmrow"><input class="nm" id="name-${c.id}" value="${esc(c.l)}" aria-label="Spending name"><button class="x" type="button" data-del="${c.id}" aria-label="Remove ${esc(c.l)}">×</button></div><select class="kind" id="kind-${c.id}" aria-label="Type of spending">${kindOpts(c.t)}</select></td><td class="amt"><input id="amt-${c.id}" type="number" inputmode="decimal" min="0" step="1" value="${blank(S.amt[c.id])?'':esc(S.amt[c.id])}" placeholder="${DA[c.id]||0}" aria-label="${esc(c.l)} S$ per month"></td>${PLANS.map(([p])=>`<td data-l="${esc(PN(p))}"><select id="sel-${p}-${c.id}" aria-label="${esc(c.l)} card for ${p}">${opts(S.plan[p][c.id]||'none')}</select><div class="yr" id="yr-${p}-${c.id}"></div></td>`).join('')}</tr>`;
-  $('rows').innerHTML=acctRow+GROUPS.map(([g,t])=>`<tr class="grp"><td colspan="5">${t} <span id="sum-${g}"></span></td></tr>`+cats().filter(c=>c.g===g).map(row).join('')+`<tr class="add"><td colspan="5"><button type="button" data-add="${g}">+ Add a line here</button></td></tr>`).join('');
+  $('rows').innerHTML=acctRow+GROUPS.map(([g,t])=>`<tr class="grp"><td colspan="5">${t} <span id="sum-${g}"></span></td></tr>`+(GROUPS.find(x=>x[0]===g)[2]?`<tr class="gnote"><td colspan="5">${GROUPS.find(x=>x[0]===g)[2]}</td></tr>`:'')+cats().filter(c=>c.g===g).map(row).join('')+`<tr class="add"><td colspan="5"><button type="button" data-add="${g}">+ Add a line here</button></td></tr>`).join('');
 }
 function syncInputs(){['bal','sal','add','mv','fx'].forEach(k=>{$(k).placeholder=DEF[k];$(k).value=blank(S[k])?'':S[k]});cats().forEach(c=>{const i=$('amt-'+c.id);if(i){i.placeholder=DA[c.id]||0;i.value=blank(S.amt[c.id])?'':S.amt[c.id]}const n=$('name-'+c.id);if(n&&n.value!==c.l)n.value=c.l;const k=$('kind-'+c.id);if(k)k.value=c.t});PLANS.forEach(([p])=>{const a=$('acct-'+p);if(a)a.value=S.acct[p];cats().forEach(c=>{const s=$(`sel-${p}-${c.id}`);if(s)s.value=S.plan[p][c.id]||'none'})})}
 function meter(lbl,v){const ok=v>=500;return `${lbl}: <b>${money(v)}</b> of S$500 /mo ${ok?'✓':''}<div class="track"><div class="fill${ok?' ok':''}" style="width:${Math.min(100,v/5)}%"></div></div>`}
@@ -322,7 +327,7 @@ function render(){
     const m=ac==='ocbc'?meter('OCBC card spend',r.ocbc):ac==='uob'?meter('UOB card spend (Lady\u2019s, EVOL, UOB One card)',r.uob):'No card-spend bonus on this account';
     return `<article class="plan${p===best?' best':''}"><h3>${esc(PN(p))}<span class="best-tag">Best</span></h3>
     <div class="total">${money(r.tot)}<small> / yr</small></div>
-    <dl><dt>Miles</dt><dd>${num(r.miles)} (${money(r.miles*V('mv'))})</dd><dt>Cashback</dt><dd>${money(r.cash)}</dd><dt>Foreign fees</dt><dd>${r.fee?'−'+money(r.fee):'S$0'}</dd><dt>Savings interest</dt><dd>${money(r.int)}</dd><dt>Bonus met</dt><dd>${r.cond.join(' + ')||'none'}</dd></dl>
+    <dl><dt>Miles</dt><dd>${num(r.miles)} (${money(r.miles*V('mv'))})</dd><dt>Cashback</dt><dd>${money(r.cash)}</dd><dt>FCY fees</dt><dd>${r.fee?'−'+money(r.fee):'S$0'}</dd><dt>Savings interest</dt><dd>${money(r.int)}</dd><dt>Bonus met</dt><dd>${r.cond.join(' + ')||'none'}</dd></dl>
     <div class="meter">${m}</div>
     <details style="margin-top:8px"><summary class="small mute">Spend per card</summary><dl>${loads||'<dt>None yet</dt><dd></dd>'}</dl></details></article>`}).join('');
   const max=Math.max(1,...PLANS.map(([p])=>R[p].tot));
@@ -369,7 +374,7 @@ document.addEventListener('input',e=>{
 $('rows').addEventListener('click',e=>{
   const del=e.target.closest('[data-del]'),add=e.target.closest('[data-add]');
   if(del){const id=del.dataset.del;S.cats=cats().filter(c=>c.id!==id);delete S.amt[id];['p1','p2','p3'].forEach(p=>delete S.plan[p][id]);rebuild()}
-  if(add){const g=add.dataset.add,id='c'+Date.now().toString(36);S.cats.push({id,l:'New spending',t:g==='rec'?'subs':'online',g});S.amt[id]='';['p1','p2','p3'].forEach(p=>S.plan[p][id]='none');rebuild();const n=$('name-'+id);if(n){n.focus();n.select()}}
+  if(add){const g=add.dataset.add,id='c'+Date.now().toString(36);S.cats.push({id,l:'New spending',t:g==='rec'?'subs':g==='fx'?'fxTravel':'online',g});S.amt[id]='';['p1','p2','p3'].forEach(p=>S.plan[p][id]='none');rebuild();const n=$('name-'+id);if(n){n.focus();n.select()}}
 });
 $('mvFly').onclick=()=>{S.mv='';syncInputs();render()};
 $('mvCash').onclick=()=>{S.mv=0.005;syncInputs();render()};
