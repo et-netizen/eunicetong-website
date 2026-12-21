@@ -40,6 +40,7 @@ b{font-weight:600}
 <main>
   <h1>Savings and card optimisation plan</h1>
   <p class="lede">Why I built a calculator for choosing a savings account and credit cards in Singapore, how I built it, and what I had to think about along the way.</p>
+  <p style="margin:0 0 28px"><a class="open" href="card-plan.html" target="_top">Open the plan →</a></p>
 
   <div class="card">
     <h2>Why</h2>
@@ -50,7 +51,8 @@ b{font-weight:600}
   <div class="card">
     <h2>How</h2>
     <p>I built it with Claude, starting from my own bank statements. We sorted a few months of transactions into categories, then looked up each card's current rates, caps and exclusions. It began as an Excel model and became a web page once I wanted to change things and see the result straight away.</p>
-    <p>It's a single HTML page with plain JavaScript, hosted on Vercel from GitHub. Nothing you type leaves your browser. You can also copy a prompt into your own Claude, attach your statements, and paste the result back in.</p>
+    <p>It's a single HTML page with plain JavaScript, hosted on Vercel from GitHub.</p>
+    <p>I also added a Claude option for people who already use Claude, to make the calculator quicker to fill in. From the Export menu, copy a ready-made prompt into your own Claude, attach your statements, and paste the answer back. Your spending lines and suggested cards fill in automatically.</p>
   </div>
 
   <div class="card">
@@ -69,12 +71,13 @@ b{font-weight:600}
     <h2>What it doesn't do</h2>
     <ul>
       <li>Overseas spending is entered per year and spread evenly, so a big one-off trip can go over a monthly cap.</li>
+      <li>It only covers the cards I've added so far. There are many other cards in Singapore that aren't in it yet.</li>
+      <li>Some cards have minimum spends that aren't included, such as UOB EVOL's local bonus and the UOB One card's quarterly cashback, so I've used their base rates instead.</li>
       <li>Sign-up bonuses, annual fee waivers and UOB's S$5 rounding aren't counted.</li>
       <li>Bank terms change often. Rates are as of December 2026; check each card's T&amp;Cs before you apply. This isn't financial advice.</li>
     </ul>
   </div>
 
-  <a class="open" href="card-plan.html" target="_top">Open the plan →</a>
 </main>
 </body>
 </html>
