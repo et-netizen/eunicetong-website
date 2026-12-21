@@ -222,22 +222,22 @@ option.good{color:var(--good)}option.bad{color:var(--bad)}
 {
 const CARDS=[
 {id:'none',n:'— not set / no rewards —',k:'cash',r:{},base:0},
-{id:'lady',n:"UOB Lady's (Dining)",k:'miles',r:{dining:4,delivery:4},cap:1000,base:0.4,zero:['insurance','instal'],uob:1,note:'4 mpd on dining incl. GrabFood, cap S$1,000/mo, then 0.4. Grab rides only 0.4. Counts for UOB One.'},
-{id:'pvtap',n:'UOB PPV (Paywave)',k:'miles',r:{dining:4,grocery:4,retail:4,transit:4,fxTravel:4},cap:600,base:0.4,zero:['insurance','instal'],note:'4 mpd on in-store phone taps incl. SimplyGo, cap S$600/mo.'},
-{id:'pvweb',n:'UOB PPV (online)',k:'miles',r:{online:4,delivery:4,fxChina:4},cap:600,base:0.4,zero:['insurance','instal'],note:'4 mpd on listed online shops and GrabFood, cap S$600/mo. Grab/Gojek rides and subscriptions get 0.4.'},
-{id:'citi',n:'Citi Rewards',k:'miles',r:{online:4,delivery:4,rides:4,subs:4,fxOnline:4,fxChina:4},cap:1000,base:0.4,zero:['insurance','instal'],note:'4 mpd on most online spend incl. Grab/Gojek, cap S$1,000/mo. No S$5 rounding.'},
-{id:'abs',n:'UOB Absolute Cashback',k:'cash',r:{},base:0.017,rate:{medical:0.003,instal:0},note:'1.7% on almost everything incl. insurance; healthcare 0.3%.'},
+{id:'lady',n:"UOB Lady's (Dining)",k:'miles',r:{dining:4,delivery:4},cap:1000,base:0.4,zero:['insurance','instal','medical'],uob:1,note:'4 mpd on dining incl. GrabFood, cap S$1,000/mo, then 0.4. Grab rides only 0.4. Counts for UOB One.'},
+{id:'pvtap',n:'UOB PPV (Paywave)',k:'miles',r:{dining:4,grocery:4,retail:4,transit:4,fxTravel:4},cap:600,base:0.4,zero:['insurance','instal','medical'],note:'4 mpd on in-store phone taps incl. SimplyGo, cap S$600/mo.'},
+{id:'pvweb',n:'UOB PPV (online)',k:'miles',r:{online:4,delivery:4,fxChina:4},cap:600,base:0.4,zero:['insurance','instal','medical'],note:'4 mpd on listed online shops and GrabFood, cap S$600/mo. Grab/Gojek rides and subscriptions get 0.4.'},
+{id:'citi',n:'Citi Rewards',k:'miles',r:{online:4,delivery:4,rides:4,subs:4,fxOnline:4,fxChina:4},cap:1000,base:0.4,zero:['insurance','instal','medical'],note:'4 mpd on most online spend incl. Grab/Gojek, cap S$1,000/mo. No S$5 rounding. Hospitals (8062) and government services (9399) earn nothing.'},
+{id:'abs',n:'UOB Absolute Cashback',k:'cash',r:{},base:0.017,rate:{medical:0.003,clinic:0.003,instal:0},note:'1.7% on almost everything incl. insurance; healthcare (clinics and hospitals) 0.3%.'},
 {id:'evol',n:'UOB EVOL',k:'cash',r:{},base:0.003,rate:{fxOnline:0.01,fxTravel:0.01,fxChina:0.005,instal:0},nofee:1,uob:1,note:'0% FCY fee. 1% overseas (0.5% China, Europe, Australia). 0.3% assumed on local spend.'},
 {id:'inf',n:'OCBC INFINITY',k:'cash',r:{},base:0.016,rate:{cleaning:0,insurance:0,medical:0,instal:0},ocbc:1,nocount:['cleaning','insurance','medical','instal'],note:'1.6% cashback. Counts toward OCBC 360 Spend (S$500). Cleaning, insurance, hospitals excluded.'},
 {id:'amex',n:'Amex KrisFlyer',k:'miles',r:{rides:2,delivery:2},cap:200,base:1.3,zero:['insurance','medical','transit','instal'],note:'2 mpd on Grab up to S$200/mo, 1.3 mpd otherwise. Insurance, SimplyGo, public hospitals excluded.'},
-{id:'pm',n:'Citi PremierMiles',k:'miles',r:{fxOnline:2.2,fxChina:2.2,fxTravel:2.2},cap:0,base:1.2,zero:['insurance','instal'],note:'1.2 mpd local, 2.2 mpd foreign currency.'},
-{id:'hsbc',n:'HSBC Revolution',k:'miles',r:{dining:4,grocery:4,retail:4,rides:4,online:4,fxOnline:4,fxChina:4,fxTravel:4},cap:1000,base:0.4,zero:['insurance','instal'],note:'4 mpd on online and contactless dining, shopping, travel and rides, cap S$1,000/mo, then 0.4. Fast food and delivery coded 5814, bus/MRT and recurring bills get 0.4; groceries depend on the shop. 8 mpd with S$50k at HSBC is not modelled.'},
+{id:'pm',n:'Citi PremierMiles',k:'miles',r:{fxOnline:2.2,fxChina:2.2,fxTravel:2.2},cap:0,base:1.2,zero:['insurance','instal','medical'],note:'1.2 mpd local, 2.2 mpd foreign currency. Clinics earn; hospitals (8062) and government services (9399), which usually covers polyclinics, earn nothing.'},
+{id:'hsbc',n:'HSBC Revolution',k:'miles',r:{dining:4,grocery:4,retail:4,rides:4,online:4,fxOnline:4,fxChina:4,fxTravel:4},cap:1000,base:0.4,zero:['insurance','instal','medical'],note:'4 mpd on online and contactless dining, shopping, travel and rides, cap S$1,000/mo, then 0.4. Fast food and delivery coded 5814, bus/MRT and recurring bills get 0.4; groceries depend on the shop. 8 mpd with S$50k at HSBC is not modelled.'},
 {id:'uob1',n:'UOB One card',k:'cash',r:{},base:0.003,rate:{insurance:0,instal:0},uob:1,note:'0.3% assumed (the quarterly cashback needs S$600+/mo). Counts for UOB One.'}
 ];
 const TNC={"lady": "https://www.uob.com.sg/ladys-tncs", "pvtap": "https://www.uob.com.sg/web-resources/personal/pdf/personal/cards/credit-cards/rewards-cards/uob-preferred-platinum-visa-card/terms-and-conditions-for-preferred-plat-visa.pdf", "pvweb": "https://www.uob.com.sg/web-resources/personal/pdf/personal/cards/credit-cards/rewards-cards/uob-preferred-platinum-visa-card/terms-and-conditions-for-preferred-plat-visa.pdf", "citi": "https://www.citibank.com.sg/credit-cards/pdf/rewards-exclusion-list.pdf", "pm": "https://www.citibank.com.sg/credit-cards/pdf/rewards-exclusion-list.pdf", "abs": "https://www.uob.com.sg/absolutetncs", "evol": "https://www.uob.com.sg/evoltncs", "inf": "https://www.ocbc.com/iwov-resources/sg/ocbc/personal/pdf/cards/tncs-governing-ocbc-infinity-cashback-card-programme.pdf", "amex": "https://www.americanexpress.com/content/dam/amex/sg/campaigns/pdfs/krisflyer-credit-card.pdf", "hsbc": "https://www.hsbc.com.sg/content/dam/hsbc/sg/documents/credit-cards/revolution/offers/revolution-credit-card-reward-points-terms-and-conditions.pdf", "uob1": "https://www.uob.com.sg/onetncs"};
 const C={};CARDS.forEach(c=>C[c.id]=c);
 const FX=['fxOnline','fxChina','fxTravel'];
-const KINDS=[['dining','Dining in person · MCC 5812, 5814'],['delivery','Food delivery · MCC 5499, 5814'],['grocery','Groceries (in-store) · MCC 5411'],['retail','In-store shopping · MCC 5311, 5651, 5995'],['transit','Bus / MRT · MCC 4111'],['rides','Grab / taxi rides · MCC 4121'],['online','Online shopping · MCC varies by shop'],['subs','Subscription · MCC 4814, 5817, 5818'],['cleaning','Cleaning service · MCC 7349'],['insurance','Insurance · MCC 6300'],['medical','Medical · MCC 8011, 8062'],['instal','Instalment plan (IPP) · any MCC'],['fxOnline','FCY online – others (USD etc.) · any MCC'],['fxChina','FCY online – China (e.g. Taobao) · MCC 5311'],['fxTravel','FCY overseas, in person · any MCC']];
+const KINDS=[['dining','Dining in person · MCC 5812, 5814'],['delivery','Food delivery · MCC 5499, 5814'],['grocery','Groceries (in-store) · MCC 5411'],['retail','In-store shopping · MCC 5311, 5651, 5995'],['transit','Bus / MRT · MCC 4111'],['rides','Grab / taxi rides · MCC 4121'],['online','Online shopping · MCC varies by shop'],['subs','Subscription · MCC 4814, 5817, 5818'],['cleaning','Cleaning service · MCC 7349'],['insurance','Insurance · MCC 6300'],['clinic','Clinics, GPs, dentists · MCC 8011, 8021, 8099'],['medical','Hospitals / polyclinics · MCC 8062, 9399'],['instal','Instalment plan (IPP) · any MCC'],['fxOnline','FCY online – others (USD etc.) · any MCC'],['fxChina','FCY online – China (e.g. Taobao) · MCC 5311'],['fxTravel','FCY overseas, in person · any MCC']];
 const GROUPS=[['day','Everyday and one-time spending'],['rec','Subscriptions and recurring bills'],['fx','Overseas and foreign-currency (FCY) spending']];
 const DEFCATS=[
 ['dining','Food \u2013 eating out (hawker, caf\u00e9s, restaurants)','dining',293,'day'],
@@ -248,7 +248,8 @@ const DEFCATS=[
 ['cloth','Clothing and shoes (in-store)','retail',32,'day'],
 ['shop','Online shopping','online',8,'day'],
 ['rec','Recreation, sport and culture','retail',112,'day'],
-['med','Health and medical','medical',158,'day'],
+['clinic','Private clinics, GPs and dentists','clinic',79,'day'],
+['med','Hospitals and polyclinics','medical',79,'day'],
 
 ['subs','Mobile, internet and streaming','subs',90,'rec'],
 ['ins','Insurance and financial services','insurance',197,'rec'],
@@ -256,8 +257,8 @@ const DEFCATS=[
 ['fxweb','Overseas online – others (USD etc.)','fxOnline',0,'fx'],
 ['fxcn','Overseas online – China (e.g. Taobao)','fxChina',0,'fx']
 ].map(([id,l,t,a,g])=>({id,l,t,a,g}));
-const P1={dining:'lady',food:'lady',groc:'pvtap',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',med:'abs',trip:'evol',subs:'citi',ins:'abs',fxweb:'evol',fxcn:'evol'};
-const P2={dining:'inf',food:'lady',groc:'inf',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',med:'abs',trip:'evol',subs:'inf',ins:'abs',fxweb:'evol',fxcn:'evol'};
+const P1={dining:'lady',food:'lady',groc:'pvtap',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',clinic:'amex',med:'abs',trip:'evol',subs:'citi',ins:'abs',fxweb:'evol',fxcn:'evol'};
+const P2={dining:'inf',food:'lady',groc:'inf',bus:'pvtap',ride:'citi',cloth:'pvtap',shop:'citi',rec:'pvtap',clinic:'amex',med:'abs',trip:'evol',subs:'inf',ins:'abs',fxweb:'evol',fxcn:'evol'};
 const PLANS=[['p1','Plan 1','Optimised by category'],['p2','Plan 2','Includes OCBC S$500'],['p3','Plan 3','Your pick']];
 const PN=p=>(S.pname&&S.pname[p]&&S.pname[p].trim())||PLANS.find(x=>x[0]===p)[1];
 const allKinds=()=>KINDS.concat((S.xkinds||[]).map(k=>[k.id,k.l+(k.m?' · MCC '+k.m:'')]));
