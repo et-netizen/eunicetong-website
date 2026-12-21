@@ -12,7 +12,16 @@
 :root{color-scheme:dark;--bg:#0a2540;--band:var(--band);--panel:#10304f;--field:var(--field);--hover:var(--hover);--line:#24476b;--ink:#ffffff;--mute:#a9c4dd;--ph:var(--ph);--sky:#8fd3ff;--pink:#ff5c8a;--ok:#9be7b4;--good:#7ee2a0;--bad:#ff8a8a}
 :root.light{color-scheme:light;--bg:#f6f8fb;--band:#ffffff;--panel:#ffffff;--field:#ffffff;--hover:#e8f1fb;--line:#d3dde8;--ink:#0d2238;--mute:#52667c;--ph:#8a9bb0;--sky:#0b67b2;--pink:#d6336c;--ok:#1f9d55;--good:#16884a;--bad:#c62828}
 .topbar{max-width:1240px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.topr{display:flex;gap:8px}
+.topr{display:flex;gap:8px;align-items:center}
+.exp{position:relative}
+.exp summary{list-style:none;cursor:pointer;border:1px solid var(--sky);color:var(--sky);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center}
+.exp summary::-webkit-details-marker{display:none}
+.exp summary::after{content:" ▾";white-space:pre}
+.expmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:4px;z-index:20;min-width:170px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.expmenu button{border:0;border-radius:8px;text-align:left;width:100%}
+body.snap .topbar,body.snap .tools,body.snap .add,body.snap .x{visibility:hidden}
+body.snap .plan details{display:none}
+body.snap .plan.best{box-shadow:none;border-width:2px}
 .topbar button{min-height:40px;padding:6px 14px;font-size:14px}
 .back{color:var(--sky);text-decoration:none;font-size:15px;padding:8px 0}
 .back:hover{text-decoration:underline}
@@ -62,7 +71,7 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 .bar .v{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <header class="band">
-<div class="topbar"><a class="back" href="https://eunicetong.vercel.app/">← Back to my page</a><div class="topr"><button id="resetTop" type="button">Reset everything</button><button id="themeBtn" type="button" aria-label="Switch light or dark mode">Light mode</button></div></div>
+<div class="topbar"><a class="back" href="https://eunicetong.vercel.app/">← Back to my page</a><div class="topr"><details class="exp" id="expMenu"><summary>Export</summary><div class="expmenu"><button id="expImg" type="button">Image (PNG)</button><button id="expXls" type="button">Excel (.xlsx)</button></div></details><button id="resetTop" type="button">Reset everything</button><button id="themeBtn" type="button" aria-label="Switch light or dark mode">Light mode</button></div></div>
 <div class="wrap">
 <h1>Singapore card plan calculator</h1>
 <div class="plans" id="plans"></div>
@@ -411,6 +420,41 @@ $('nkAdd').onclick=()=>{const l=$('nkName').value.trim();if(!l){$('nkName').focu
 $('ruleTable').addEventListener('click',e=>{const b=e.target.closest('[data-delkind]');if(!b)return;const t=b.dataset.delkind;S.xkinds=S.xkinds.filter(k=>k.id!==t);for(const id in S.rules)delete S.rules[id].r[t];cats().forEach(c=>{if(c.t===t)c.t='online'});buildRules();buildRows();syncInputs();render()});
 (function(){const r=document.documentElement,b=$('themeBtn');let t='dark';try{t=localStorage.getItem('sgcardplan.theme')||'dark'}catch(e){}const set=v=>{t=v;r.classList.toggle('light',v==='light');b.textContent=v==='light'?'Dark mode':'Light mode';try{localStorage.setItem('sgcardplan.theme',v)}catch(e){}};set(t);b.onclick=()=>set(t==='light'?'dark':'light')})();
 addEventListener('claude:export',e=>e.detail.setRows('#rows',cats().map(c=>({Spending:c.l,'S$/month':String(S.amt[c.id]),'Plan 1':C[S.plan.p1[c.id]||'none'].n,'Plan 2':C[S.plan.p2[c.id]||'none'].n,'Plan 3':C[S.plan.p3[c.id]||'none'].n}))));
+
+const loadLib=(src,ok)=>new Promise((res,rej)=>{if(ok())return res();const t=document.createElement('script');t.src=src;t.onload=()=>res();t.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(t)});
+const stamp=()=>new Date().toISOString().slice(0,10);
+const dl=async(blob,name)=>{const ds=window.claude?.use?await window.claude.use('downloads').catch(()=>null):null;if(ds){try{await ds.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')alert('Could not save the file here ('+(e.code||'error')+'). Try the page at eunicetong.vercel.app/card-plan.html.')}return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+async function busy(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent='Preparing…';try{await fn()}catch(e){alert('Export failed: '+e.message)}finally{btn.disabled=false;btn.textContent=t;$('expMenu').open=false}}
+$('expXls').onclick=e=>busy(e.currentTarget,async()=>{
+  await loadLib('vendor/xlsx.mini.min.js',()=>window.XLSX);
+  const R={};PLANS.forEach(([p])=>R[p]=calc(p));const nm=p=>PN(p);
+  const sum=[['Singapore card plan calculator','','',''],['Exported',stamp(),'',''],[],['',...PLANS.map(([p])=>nm(p))],
+    ['Savings account',...PLANS.map(([p])=>ACCTS.find(a=>a[0]===S.acct[p])[1])],
+    ['Total per year (S$)',...PLANS.map(([p])=>Math.round(R[p].tot))],
+    ['Miles per year',...PLANS.map(([p])=>Math.round(R[p].miles))],
+    ['Miles value (S$)',...PLANS.map(([p])=>Math.round(R[p].miles*V('mv')))],
+    ['Cashback (S$)',...PLANS.map(([p])=>Math.round(R[p].cash))],
+    ['FCY fees (S$)',...PLANS.map(([p])=>-Math.round(R[p].fee))],
+    ['Savings interest (S$)',...PLANS.map(([p])=>Math.round(R[p].int))],
+    ['Bonus met',...PLANS.map(([p])=>R[p].cond.join(' + ')||'none')],
+    [],['Inputs'],['Savings balance (S$)',V('bal')],['Monthly salary (S$)',V('sal')],['Added to savings each month (S$)',V('add')],['Value of 1 mile (S$)',V('mv')],['FCY fee on most cards (%)',V('fx')],
+    [],['Card rates as of December 2026. Rates change often; check each card\u2019s T&Cs. Not financial advice.']];
+  const gname=g=>(GROUPS.find(x=>x[0]===g)||[g,g])[1];
+  const sp=[['Group','Spending','Type','Amount (S$)','Per',...PLANS.flatMap(([p])=>[nm(p)+' card',nm(p)+' S$/yr'])]];
+  cats().forEach(c=>sp.push([gname(c.g),c.l,(allKinds().find(k=>k[0]===c.t)||['',c.t])[1],A(c.id),c.g==='fx'?'year':'month',...PLANS.flatMap(([p])=>{const cid=S.plan[p][c.id]||'none';return[cid==='none'?'':C[cid].n,cid==='none'?'':Math.round(R[p].rows[c.id].val)]})]));
+  const wb=XLSX.utils.book_new();const ws1=XLSX.utils.aoa_to_sheet(sum);ws1['!cols']=[{wch:32},{wch:20},{wch:20},{wch:20}];
+  const ws2=XLSX.utils.aoa_to_sheet(sp);ws2['!cols']=[{wch:30},{wch:42},{wch:36},{wch:12},{wch:7},...PLANS.flatMap(()=>[{wch:26},{wch:12}])];
+  XLSX.utils.book_append_sheet(wb,ws1,'Summary');XLSX.utils.book_append_sheet(wb,ws2,'Spending');
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});await dl(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'card-plan-'+stamp()+'.xlsx');
+});
+$('expImg').onclick=e=>busy(e.currentTarget,async()=>{
+  await loadLib('vendor/html2canvas.min.js',()=>window.html2canvas);
+  $('expMenu').open=false;document.body.classList.add('snap');
+  try{const bg=getComputedStyle(document.body).backgroundColor;
+    const c=await html2canvas(document.body,{backgroundColor:bg,scale:Math.min(2,devicePixelRatio||1),ignoreElements:el=>el.id==='rulesPage',windowWidth:document.documentElement.scrollWidth});
+    const b=await new Promise(r=>c.toBlob(r,'image/png'));await dl(b,'card-plan-'+stamp()+'.png')}
+  finally{document.body.classList.remove('snap')}
+});
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
