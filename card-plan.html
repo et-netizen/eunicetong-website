@@ -132,12 +132,15 @@ tr.add td{border-bottom:0;padding-top:4px}
 .rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .rate{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
 .rate b{display:block;font-size:15px;margin-bottom:2px}
+.tnc{color:var(--sky);white-space:nowrap}
+.rtable .tnc{white-space:normal}
+.warn{border:1px solid var(--pink);border-radius:10px;padding:10px 14px;font-size:14px;max-width:760px}
 ul{margin:0;padding-left:18px}
 li{margin-bottom:6px}
 </style>
 <section class="band" style="background:var(--band)">
 <div class="wrap">
-<h2>How each card is counted</h2>
+<h2>Credit card summary</h2>
 <div class="rates" id="rates"></div>
 <div class="tools" style="margin-top:14px"><button id="openRules" type="button">Edit card rules</button></div>
 <h2 style="margin-top:28px">Things to know</h2>
@@ -181,6 +184,7 @@ option.good{color:var(--good)}option.bad{color:var(--bad)}
 <section class="band" id="rulesPage">
 <div class="wrap">
 <h2>Card rules</h2>
+<p class="warn">These rates may not be accurate. Banks change their terms often, so check each card's T&amp;Cs before relying on them. Tap a card name below to open its T&amp;Cs.</p>
 <p class="mute small">What each card earns on each type of spending: miles per S$1 for miles cards, % cashback for cash cards. A rate above "rate after cap" counts as bonus and stops at the monthly cap. Changes here update every plan. Which cards count toward the OCBC and UOB S$500 stays fixed.</p>
 <div class="tools">
 <button id="closeRules" type="button">← Back to calculator</button>
@@ -209,6 +213,7 @@ const CARDS=[
 {id:'hsbc',n:'HSBC Revolution',k:'miles',r:{dining:4,grocery:4,retail:4,rides:4,online:4,fxOnline:4,fxChina:4,fxTravel:4},cap:1000,base:0.4,zero:['insurance','instal'],note:'4 mpd on online and contactless dining, shopping, travel and rides, cap S$1,000/mo, then 0.4. Fast food and delivery coded 5814, bus/MRT and recurring bills get 0.4; groceries depend on the shop. 8 mpd with S$50k at HSBC is not modelled.'},
 {id:'uob1',n:'UOB One card',k:'cash',r:{},base:0.003,rate:{insurance:0,instal:0},uob:1,note:'0.3% assumed (the quarterly cashback needs S$600+/mo). Counts for UOB One.'}
 ];
+const TNC={"lady": "https://www.uob.com.sg/ladys-tncs", "pvtap": "https://www.uob.com.sg/web-resources/personal/pdf/personal/cards/credit-cards/rewards-cards/uob-preferred-platinum-visa-card/terms-and-conditions-for-preferred-plat-visa.pdf", "pvweb": "https://www.uob.com.sg/web-resources/personal/pdf/personal/cards/credit-cards/rewards-cards/uob-preferred-platinum-visa-card/terms-and-conditions-for-preferred-plat-visa.pdf", "citi": "https://www.citibank.com.sg/credit-cards/pdf/rewards-exclusion-list.pdf", "pm": "https://www.citibank.com.sg/credit-cards/pdf/rewards-exclusion-list.pdf", "abs": "https://www.uob.com.sg/absolutetncs", "evol": "https://www.uob.com.sg/evoltncs", "inf": "https://www.ocbc.com/iwov-resources/sg/ocbc/personal/pdf/cards/tncs-governing-ocbc-infinity-cashback-card-programme.pdf", "amex": "https://www.americanexpress.com/content/dam/amex/sg/campaigns/pdfs/krisflyer-credit-card.pdf", "hsbc": "https://www.hsbc.com.sg/content/dam/hsbc/sg/documents/credit-cards/revolution/offers/revolution-credit-card-reward-points-terms-and-conditions.pdf", "uob1": "https://www.uob.com.sg/onetncs"};
 const C={};CARDS.forEach(c=>C[c.id]=c);
 const FX=['fxOnline','fxChina','fxTravel'];
 const KINDS=[['dining','Dining in person · MCC 5812, 5814'],['delivery','Food delivery · MCC 5499, 5814'],['grocery','Groceries (in-store) · MCC 5411'],['retail','In-store shopping · MCC 5311, 5651, 5995'],['transit','Bus / MRT · MCC 4111'],['rides','Grab / taxi rides · MCC 4121'],['online','Online shopping · MCC varies by shop'],['subs','Subscription · MCC 4814, 5817, 5818'],['cleaning','Cleaning service · MCC 7349'],['insurance','Insurance · MCC 6300'],['medical','Medical · MCC 8011, 8062'],['instal','Instalment plan (IPP) · any MCC'],['fxOnline','Foreign-currency online · any MCC'],['fxChina','China online (CNY) · any MCC'],['fxTravel','Overseas, in person · any MCC']];
@@ -329,14 +334,14 @@ function render(){
   paint();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
-function rates(){$('rates').innerHTML=CARDS.filter(c=>c.id!=='none').map(c=>`<div class="rate"><b>${esc(c.n)}</b>${esc(c.note)}</div>`).join('')+'<div class="rate"><b>Other cards</b>To be added.</div>'}
+function rates(){$('rates').innerHTML=CARDS.filter(c=>c.id!=='none').map(c=>`<div class="rate"><b>${esc(c.n)}</b>${esc(c.note)}${TNC[c.id]?` <a class="tnc" href="${TNC[c.id]}" target="_blank" rel="noopener">T&amp;Cs and exclusions ↗</a>`:''}</div>`).join('')+'<div class="rate"><b>Other cards</b>To be added.</div>'}
 function perDollar(cid,t){const r=rateOf(cid,t),card=C[cid];let v=(r.b!=null?r.b:r.base)*(card.k==='miles'?V('mv'):1);if(FX.includes(t)&&!card.nofee)v-=V('fx')/100;return v}
 function paint(){const cs=CARDS.filter(x=>x.id!=='none');cats().forEach(c=>{const m={};cs.forEach(x=>m[x.id]=perDollar(x.id,c.t));const vs=Object.values(m),hi=Math.max(...vs),lo=Math.min(...vs),same=hi-lo<1e-9;PLANS.forEach(([p])=>{const sel=$(`sel-${p}-${c.id}`);if(!sel)return;for(const o of sel.options){if(o.value==='none'){o.className='';continue}const cl=same?'':m[o.value]>=hi-1e-9?'good':m[o.value]<=lo+1e-9?'bad':'';o.className='';o.textContent=(cl==='good'?'▲ ':cl==='bad'?'▼ ':'')+C[o.value].n}sel.className=''})})}
 function rebuild(){buildRows();syncInputs();render()}
 function buildRules(){
   const cs=CARDS.filter(c=>c.id!=='none');
   const inp=(id,v,lbl,st)=>`<input id="${id}" type="number" inputmode="decimal" min="0" step="${st||0.1}" value="${esc(v)}" aria-label="${esc(lbl)}">`;
-  const head=`<tr><th>Type of spending</th>${cs.map(c=>`<th>${esc(c.n)}<br><span class="mute">${c.k==='cash'?'% cash':'mpd'}</span></th>`).join('')}</tr>`;
+  const head=`<tr><th>Type of spending</th>${cs.map(c=>`<th>${TNC[c.id]?`<a class="tnc" href="${TNC[c.id]}" target="_blank" rel="noopener">${esc(c.n)}</a>`:esc(c.n)}<br><span class="mute">${c.k==='cash'?'% cash':'mpd'}</span></th>`).join('')}</tr>`;
   const lim=`<tr class="lim"><td>Monthly bonus cap (S$, 0 = none)</td>${cs.map(c=>`<td>${inp('rcap-'+c.id,S.rules[c.id].cap,c.n+' monthly cap',50)}</td>`).join('')}</tr><tr class="lim"><td>Rate after cap</td>${cs.map(c=>`<td>${inp('raft-'+c.id,S.rules[c.id].after,c.n+' rate after cap')}</td>`).join('')}</tr>`;
   const xk=new Set((S.xkinds||[]).map(k=>k.id));
   const body=allKinds().map(([t,l])=>`<tr><td>${xk.has(t)?`<div class="nmrow"><span>${esc(l)}</span><button class="x" type="button" data-delkind="${t}" aria-label="Remove ${esc(l)}">×</button></div>`:l}</td>${cs.map(c=>`<td>${inp(`rule-${c.id}-${t}`,S.rules[c.id].r[t],c.n+' on '+l)}</td>`).join('')}</tr>`).join('');
