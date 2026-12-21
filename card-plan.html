@@ -316,7 +316,7 @@ function render(){
   $('plans').innerHTML=PLANS.map(([p,t,s])=>{const r=R[p],ac=S.acct[p];
     const loads=Object.entries(r.load).map(([cid,v])=>{const c=C[cid];const cap=+(S.rules[cid]?.cap)||0;const over=cap&&r.used[cid]>=cap;return `<dt>${esc(c.n)}</dt><dd>${money(v)}/mo${over?' · cap':''}</dd>`}).join('');
     const m=ac==='ocbc'?meter('OCBC card spend',r.ocbc):ac==='uob'?meter('UOB card spend (Lady\u2019s, EVOL, UOB One card)',r.uob):'No card-spend bonus on this account';
-    return `<article class="plan${p===best?' best':''}"><h3>${esc(PN(p))}<span class="best-tag">Best</span></h3><div class="sub">${s} · ${ACCTS.find(a=>a[0]===ac)[1]}</div>
+    return `<article class="plan${p===best?' best':''}"><h3>${esc(PN(p))}<span class="best-tag">Best</span></h3>
     <div class="total">${money(r.tot)}<small> / yr</small></div>
     <dl><dt>Miles</dt><dd>${num(r.miles)} (${money(r.miles*V('mv'))})</dd><dt>Cashback</dt><dd>${money(r.cash)}</dd><dt>Foreign fees</dt><dd>${r.fee?'−'+money(r.fee):'S$0'}</dd><dt>Savings interest</dt><dd>${money(r.int)}</dd><dt>Bonus met</dt><dd>${r.cond.join(' + ')||'none'}</dd></dl>
     <div class="meter">${m}</div>
