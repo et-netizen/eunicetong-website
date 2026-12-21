@@ -120,7 +120,7 @@ tr.add td{border-bottom:0;padding-top:4px}
 <button id="clear3" type="button">Clear Plan 3</button>
 <button id="resetAll" type="button">Reset everything</button>
 </div>
-<div class="legend"><span><i style="background:var(--good)"></i>▲ Best card for that type</span><span><i style="background:var(--bad)"></i>▼ Lowest</span><span>Rates before monthly caps</span></div>
+<div class="legend"><span>▲ Best card for that type</span><span>▼ Lowest</span><span>Rates before monthly caps</span></div>
 <table class="stack">
 <thead id="thead"></thead>
 <tbody id="rows"></tbody>
@@ -198,8 +198,8 @@ option.good{color:var(--good)}option.bad{color:var(--bad)}
 const CARDS=[
 {id:'none',n:'— not set / no rewards —',k:'cash',r:{},base:0},
 {id:'lady',n:"UOB Lady's (Dining)",k:'miles',r:{dining:4,delivery:4},cap:1000,base:0.4,zero:['insurance','instal'],uob:1,note:'4 mpd on dining incl. GrabFood, cap S$1,000/mo, then 0.4. Grab rides only 0.4. Counts for UOB One.'},
-{id:'pvtap',n:'UOB Preferred Visa (tap phone)',k:'miles',r:{dining:4,grocery:4,retail:4,transit:4,fxTravel:4},cap:600,base:0.4,zero:['insurance','instal'],note:'4 mpd on in-store phone taps incl. SimplyGo, cap S$600/mo.'},
-{id:'pvweb',n:'UOB Preferred Visa (online)',k:'miles',r:{online:4,delivery:4,fxChina:4},cap:600,base:0.4,zero:['insurance','instal'],note:'4 mpd on listed online shops and GrabFood, cap S$600/mo. Grab/Gojek rides and subscriptions get 0.4.'},
+{id:'pvtap',n:'UOB PPV (Paywave)',k:'miles',r:{dining:4,grocery:4,retail:4,transit:4,fxTravel:4},cap:600,base:0.4,zero:['insurance','instal'],note:'4 mpd on in-store phone taps incl. SimplyGo, cap S$600/mo.'},
+{id:'pvweb',n:'UOB PPV (online)',k:'miles',r:{online:4,delivery:4,fxChina:4},cap:600,base:0.4,zero:['insurance','instal'],note:'4 mpd on listed online shops and GrabFood, cap S$600/mo. Grab/Gojek rides and subscriptions get 0.4.'},
 {id:'citi',n:'Citi Rewards',k:'miles',r:{online:4,delivery:4,rides:4,subs:4,fxOnline:4,fxChina:4},cap:1000,base:0.4,zero:['insurance','instal'],note:'4 mpd on most online spend incl. Grab/Gojek, cap S$1,000/mo. No S$5 rounding.'},
 {id:'abs',n:'UOB Absolute Cashback',k:'cash',r:{},base:0.017,rate:{medical:0.003,instal:0},note:'1.7% on almost everything incl. insurance; healthcare 0.3%.'},
 {id:'evol',n:'UOB EVOL',k:'cash',r:{},base:0.003,rate:{fxOnline:0.01,fxTravel:0.01,fxChina:0.005,instal:0},nofee:1,uob:1,note:'0% foreign fee. 1% overseas (0.5% China, Europe, Australia). 0.3% assumed on local spend.'},
@@ -331,7 +331,7 @@ function render(){
 }
 function rates(){$('rates').innerHTML=CARDS.filter(c=>c.id!=='none').map(c=>`<div class="rate"><b>${esc(c.n)}</b>${esc(c.note)}</div>`).join('')+'<div class="rate"><b>Other cards</b>To be added.</div>'}
 function perDollar(cid,t){const r=rateOf(cid,t),card=C[cid];let v=(r.b!=null?r.b:r.base)*(card.k==='miles'?V('mv'):1);if(FX.includes(t)&&!card.nofee)v-=V('fx')/100;return v}
-function paint(){const cs=CARDS.filter(x=>x.id!=='none');cats().forEach(c=>{const m={};cs.forEach(x=>m[x.id]=perDollar(x.id,c.t));const vs=Object.values(m),hi=Math.max(...vs),lo=Math.min(...vs),same=hi-lo<1e-9;PLANS.forEach(([p])=>{const sel=$(`sel-${p}-${c.id}`);if(!sel)return;for(const o of sel.options){if(o.value==='none'){o.className='';continue}const cl=same?'':m[o.value]>=hi-1e-9?'good':m[o.value]<=lo+1e-9?'bad':'';o.className=cl;o.textContent=C[o.value].n+(cl==='good'?'  ▲':cl==='bad'?'  ▼':'')}sel.className=sel.selectedOptions[0]?.className||''})})}
+function paint(){const cs=CARDS.filter(x=>x.id!=='none');cats().forEach(c=>{const m={};cs.forEach(x=>m[x.id]=perDollar(x.id,c.t));const vs=Object.values(m),hi=Math.max(...vs),lo=Math.min(...vs),same=hi-lo<1e-9;PLANS.forEach(([p])=>{const sel=$(`sel-${p}-${c.id}`);if(!sel)return;for(const o of sel.options){if(o.value==='none'){o.className='';continue}const cl=same?'':m[o.value]>=hi-1e-9?'good':m[o.value]<=lo+1e-9?'bad':'';o.className='';o.textContent=(cl==='good'?'▲ ':cl==='bad'?'▼ ':'')+C[o.value].n}sel.className=''})})}
 function rebuild(){buildRows();syncInputs();render()}
 function buildRules(){
   const cs=CARDS.filter(c=>c.id!=='none');
