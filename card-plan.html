@@ -12,14 +12,18 @@
 :root{color-scheme:dark;--bg:#0a2540;--band:var(--band);--panel:#10304f;--field:var(--field);--hover:var(--hover);--line:#24476b;--ink:#ffffff;--mute:#a9c4dd;--ph:var(--ph);--sky:#8fd3ff;--pink:#ff5c8a;--ok:#9be7b4;--good:#7ee2a0;--bad:#ff8a8a}
 :root.light{color-scheme:light;--bg:#f6f8fb;--band:#ffffff;--panel:#ffffff;--field:#ffffff;--hover:#e8f1fb;--line:#d3dde8;--ink:#0d2238;--mute:#52667c;--ph:#8a9bb0;--sky:#0b67b2;--pink:#d6336c;--ok:#1f9d55;--good:#16884a;--bad:#c62828}
 .topbar{max-width:1240px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.topr{display:flex;gap:8px;align-items:center}
+.topr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.topr summary,.topr button{white-space:nowrap}
+.exp.ai .expmenu{min-width:260px;left:0;right:auto}
+@media(max-width:560px){.exp.ai .expmenu{left:0}}
 .exp{position:relative}
 .exp summary{list-style:none;cursor:pointer;border:1px solid var(--sky);color:var(--sky);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center}
 .exp summary::-webkit-details-marker{display:none}
+.exp.ai summary{background:var(--sky);color:var(--bg);border-color:var(--sky);font-weight:600}
 .exp summary::after{content:" ▾";white-space:pre}
 .expmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:4px;z-index:20;min-width:170px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .expmenu button{border:0;border-radius:8px;text-align:left;width:100%}
-body.snap .topbar,body.snap .tools,body.snap .add,body.snap .x{visibility:hidden}
+body.snap .topbar,body.snap .modal,body.snap .tools,body.snap .add,body.snap .x{visibility:hidden}
 body.snap .plan details{display:none}
 body.snap .plan.best{box-shadow:none;border-width:2px}
 .topbar button{min-height:40px;padding:6px 14px;font-size:14px}
@@ -71,7 +75,7 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-n
 .bar .v{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <header class="band">
-<div class="topbar"><span class="toplinks"><a class="back" href="https://eunicetong.vercel.app/">← Back to my page</a><a class="back" href="https://eunicetong.vercel.app/card-plan-story.html">Why and how I built this</a></span><div class="topr"><details class="exp" id="expMenu"><summary>Export</summary><div class="expmenu"><button id="expImg" type="button">Image (PNG)</button><button id="expXls" type="button">Excel (.xlsx)</button><button id="expAI" type="button">Use with Claude (copy prompt)</button><button id="impAI" type="button">Import from Claude</button></div></details><button id="resetTop" type="button">Reset everything</button><button id="themeBtn" type="button" aria-label="Switch light or dark mode">Light mode</button></div></div>
+<div class="topbar"><span class="toplinks"><a class="back" href="https://eunicetong.vercel.app/">← Back to my page</a><a class="back" href="https://eunicetong.vercel.app/card-plan-story.html">Why and how I built this</a></span><div class="topr"><details class="exp ai" id="aiMenu"><summary>Use your own Claude</summary><div class="expmenu"><p class="mute small" style="margin:4px 8px 6px">Sort your own statements with your own Claude, then bring the result back here.</p><button id="expAI" type="button">1. Copy the prompt</button><button id="impAI" type="button">2. Paste Claude's answer</button></div></details><details class="exp" id="expMenu"><summary>Export</summary><div class="expmenu"><button id="expImg" type="button">Image (PNG)</button><button id="expXls" type="button">Excel (.xlsx)</button></div></details><button id="resetTop" type="button">Reset everything</button><button id="themeBtn" type="button" aria-label="Switch light or dark mode">Light mode</button></div></div>
 <div class="wrap">
 <h1>Singapore card plan calculator</h1>
 <div class="plans" id="plans"></div>
@@ -506,7 +510,7 @@ Please don't repeat my card numbers, account numbers or address in your answer.`
 }
 function openModal(mode){
   const m=$('aiModal');m.hidden=false;$('aiMsg').textContent='';
-  if(mode==='copy'){$('aiTitle').textContent='Use with Claude';$('aiHelp').textContent='Copy this prompt into a new chat with Claude and attach your statements (PDF or screenshots, with card numbers covered). Then use Export \u2192 Import from Claude to bring the result back here.';$('aiText').value=aiPrompt();$('aiText').readOnly=true;$('aiGo').textContent='Copy prompt';$('aiGo').onclick=async()=>{try{await navigator.clipboard.writeText($('aiText').value);$('aiMsg').textContent='Copied.'}catch(e){$('aiText').select();$('aiMsg').textContent='Press Ctrl/Cmd+C to copy.'}}}
+  if(mode==='copy'){$('aiTitle').textContent='Use with Claude';$('aiHelp').textContent='Copy this prompt into a new chat with Claude and attach your statements (PDF or screenshots, with card numbers covered). Then use Use your own Claude \u2192 Paste Claude\u2019s answer to bring the result back here.';$('aiText').value=aiPrompt();$('aiText').readOnly=true;$('aiGo').textContent='Copy prompt';$('aiGo').onclick=async()=>{try{await navigator.clipboard.writeText($('aiText').value);$('aiMsg').textContent='Copied.'}catch(e){$('aiText').select();$('aiMsg').textContent='Press Ctrl/Cmd+C to copy.'}}}
   else{$('aiTitle').textContent='Import from Claude';$('aiHelp').textContent='Paste Claude\u2019s answer (the whole reply is fine, the JSON is picked out). This replaces your spending lines; card rules, plan names and your numbers stay.';$('aiText').value='';$('aiText').readOnly=false;$('aiText').placeholder='{"lines":[ ... ]}';$('aiGo').textContent='Import';$('aiGo').onclick=doImport}
   $('aiText').focus();
 }
@@ -523,8 +527,8 @@ function doImport(){
   S.pname=S.pname||{};if(!S.pname.p1)S.pname.p1='Best rate per line';if(!S.pname.p3)S.pname.p3='Claude\u2019s pick';
   $('aiModal').hidden=true;rebuild();$('rows').scrollIntoView({block:'start'});
 }
-$('expAI').onclick=()=>{$('expMenu').open=false;openModal('copy')};
-$('impAI').onclick=()=>{$('expMenu').open=false;openModal('import')};
+$('expAI').onclick=()=>{$('aiMenu').open=false;openModal('copy')};
+$('impAI').onclick=()=>{$('aiMenu').open=false;openModal('import')};
 $('aiClose').onclick=()=>{$('aiModal').hidden=true};
 $('aiModal').addEventListener('click',e=>{if(e.target.id==='aiModal')$('aiModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aiModal').hidden)$('aiModal').hidden=true});

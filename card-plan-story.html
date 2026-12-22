@@ -51,8 +51,7 @@ b{font-weight:600}
   <div class="card">
     <h2>How</h2>
     <p>I built it with Claude, starting from my own bank statements. We sorted a few months of transactions into categories, then looked up each card's current rates, caps and exclusions. It began as an Excel model and became a web page once I wanted to change things and see the result straight away.</p>
-    <p>It's a single HTML page with plain JavaScript, hosted on Vercel from GitHub.</p>
-    <p>I also added a Claude option for people who already use Claude, to make the calculator quicker to fill in. From the Export menu, copy a ready-made prompt into your own Claude, attach your statements, and paste the answer back. Your spending lines and suggested cards fill in automatically.</p>
+    <p>I also added an AI option, because who likes sorting through their bills to categorise them? Bank statements are sensitive, so instead of uploading them here, you use your own AI. With the “Use your own Claude” button at the top, copy a ready-made prompt into your own Claude, attach your statements with your card details covered, and let it read them and sort your spending into categories. Paste its answer back, and your spending lines and suggested cards fill in automatically. It’s faster and easier than typing everything in.</p>
   </div>
 
   <div class="card">
@@ -60,7 +59,7 @@ b{font-weight:600}
     <ul>
       <li><b>Miles vs cashback.</b> Miles are converted to S$ at a value you choose: about 1.5¢ if you use them for flights, 0.5¢ if you cash them out.</li>
       <li><b>Savings interest.</b> Account bonuses (salary, save, spend) are included, because they can be worth more than card rewards.</li>
-      <li><b>Caps and minimum spends.</b> Monthly bonus caps and the S$500 account conditions are counted.</li>
+      <li><b>Card caps and account minimum spends.</b> Each card’s monthly bonus cap is counted, and so is the S$500 card spend that OCBC 360 and UOB One need for their bonus interest.</li>
       <li><b>MCC codes and exclusions.</b> Each type of spending is tied to merchant codes, because that's what decides whether a card pays out. Hospitals, insurance and government payments are excluded on many cards.</li>
       <li><b>FCY fees.</b> Overseas and foreign-currency spending shows rewards minus the fee, so a card can come out negative.</li>
       <li><b>Starting numbers.</b> The default salary sits a little below MOM's median income, and spending comes from SingStat's Household Expenditure Survey scaled to one person, so the page is useful before you type anything.</li>
@@ -72,7 +71,8 @@ b{font-weight:600}
     <ul>
       <li>Overseas spending is entered per year and spread evenly, so a big one-off trip can go over a monthly cap.</li>
       <li>It only covers the cards I've added so far. There are many other cards in Singapore that aren't in it yet.</li>
-      <li>Some cards have minimum spends that aren't included, such as UOB EVOL's local bonus and the UOB One card's quarterly cashback, so I've used their base rates instead.</li>
+      <li>Card minimum spends aren't included. Some cards need one for their bonus rate, such as UOB EVOL's local bonus and the UOB One card's quarterly cashback, so I've used their base rates instead.</li>
+      <li>MCC codes may not be accurate. Each merchant chooses its own code, and it's sometimes hard to know which one a shop uses until you see the rewards (or don't).</li>
       <li>Sign-up bonuses, annual fee waivers and UOB's S$5 rounding aren't counted.</li>
       <li>Bank terms change often. Rates are as of December 2026; check each card's T&amp;Cs before you apply. This isn't financial advice.</li>
     </ul>
